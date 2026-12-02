@@ -1,7 +1,7 @@
 // 战史沙盘 · 稳定事件 ID、导览剧本镜头、前后对照位移与事件级史料出处
 // 与 turnScripts.js 通过 (battleId, phaseId, turnIndex) 一一对应，确保时间线、地图、字幕、语音与分享链接指向同一幕。
 
-import { getPhaseTurnScript } from "./turnScripts.js?v=2";
+import { getPhaseTurnScript } from "./turnScripts.js?v=3";
 
 const BATTLE_PREFIX = {
   "chishui-1935": "chishui",
@@ -9,7 +9,10 @@ const BATTLE_PREFIX = {
   "changjin-1950": "changjin",
   "normandy-1944": "normandy",
   "market-garden-1944": "mg",
-  "sinai-1973": "sinai"
+  "sinai-1973": "sinai",
+  "stalingrad-1942": "stalingrad",
+  "feishui-383": "feishui",
+  "chibi-208": "chibi"
 };
 
 // 重点导览样板配置（首页直达入口与连续跨阶段导览模式）
@@ -272,6 +275,110 @@ export const EVENT_META = {
     precision: { zh: "史实终点：阿达比亚港与开罗公路101公里处（10月23—24日）", en: "Verified endpoints: Adabiya Port & Km 101 on Cairo–Suez Road (Oct 23–24)" },
     sources: [
       { title: { zh: "Britannica: Ceasefire at Kilometer 101", en: "Britannica: Ceasefire at Kilometer 101" }, note: { zh: "阿丹第162师进占阿达比亚港，将东岸埃及第3军团约3万官兵完全切断合围，促成联合国停火。", en: "Adan's 162nd Div seized Adabiya on the Gulf of Suez, completely isolating ~30,000 troops of Egypt's 3rd Army." }, url: "https://www.britannica.com/event/Yom-Kippur-War" }
+    ]
+  },
+
+  /* ==================== 斯大林格勒战役 · 双钳合围与阻援歼灭 ==================== */
+  "stalingrad-1942:volga-stand:1": {
+    camera: { pitch: 38, yaw: -12, zoom: 1.18, panX: -84, panY: 12 },
+    precision: { zh: "史实高地：马马耶夫岗 102.0 高地与中央渡口（1942.09.14）", en: "Verified site: Mamayev Kurgan Hill 102.0 & Central Ferry (Sep 14, 1942)" },
+    sources: [
+      { title: { zh: "崔可夫《兵临城下》· 第13近卫步兵师夜渡", en: "Vasily Chuikov · 13th Guards Rifle Division Crossing" }, note: { zh: "罗季姆采夫第13近卫师冒炮火强渡伏尔加河，白刃夺回中央车站与马马耶夫岗。", en: "Rodimtsev's 13th Guards crossed under fire to retake Mamayev Kurgan at the brink of collapse." }, url: "https://www.britannica.com/event/Battle-of-Stalingrad" }
+    ]
+  },
+  "stalingrad-1942:uranus-pincer:3": {
+    camera: { pitch: 39, yaw: -8, zoom: 1.02, panX: 18, panY: 8 },
+    compareUnits: ["sov-sw", "sov-stf"],
+    compareLabel: { zh: "同视角对照 · 南北铁钳五昼夜跨越雪原于卡拉奇会师", en: "Locked Frame · Northern & Southern Tank Jaws Link Up at Kalach" },
+    precision: { zh: "史实会师点：卡拉奇大桥与苏维埃茨基（1942.11.23）", en: "Verified linkup: Kalach Don Bridge & Sovetsky (Nov 23, 1942)" },
+    sources: [
+      { title: { zh: "朱可夫《回忆与思考》· 天王星行动", en: "Georgy Zhukov · Operation Uranus" }, note: { zh: "苏第4坦克军与第4机械化军于11月23日会师，合围德第6集团军等22个师约29万人。", en: "4th Tank Corps and 4th Mechanized Corps linked up Nov 23, trapping ~290,000 Axis troops." }, url: "https://en.wikipedia.org/wiki/Operation_Uranus" }
+    ]
+  },
+  "stalingrad-1942:winter-storm:1": {
+    camera: { pitch: 37, yaw: -6, zoom: 1.06, panX: -12, panY: -52 },
+    compareUnits: [
+      { from: [374, 628], to: [442, 526], side: "blue" },
+      { from: [582, 448], to: [458, 504], side: "red" }
+    ],
+    compareLabel: { zh: "攻防对照 · 第2近卫集团军于距包围圈48公里处硬挡霍特解围群", en: "Clash Vector · 2nd Guards Army Stops Hoth 48 km Short at Myshkova" },
+    precision: { zh: "史实阻击线：梅什科瓦河（1942.12.19—23）", en: "Verified line: Myshkova River (Dec 19–23, 1942)" },
+    sources: [
+      { title: { zh: "David M. Glantz《Endgame at Stalingrad》", en: "David M. Glantz, Endgame at Stalingrad" }, note: { zh: "马利诺夫斯基第2近卫集团军挫败德第57装甲军“冬季风暴”解围攻势。", en: "Malinovsky's 2nd Guards Army halted Manstein's LVII Panzer Corps along the Myshkova." }, url: "https://en.wikipedia.org/wiki/Operation_Winter_Storm" }
+    ]
+  },
+  "stalingrad-1942:operation-ring:3": {
+    camera: { pitch: 40, yaw: -10, zoom: 1.16, panX: -72, panY: -4 },
+    compareUnits: ["sov-don", "sov-62"],
+    compareLabel: { zh: "终局收拢 · 顿河方面军连克两座机场，与第62集团军分割全歼残敌", en: "Final Ring · Don Front Overruns Airfields & Splits Pocket with 62nd Army" },
+    precision: { zh: "史实地点：中央百货大楼地下室（1943.01.31）", en: "Verified site: Univermag Department Store Basement (Jan 31, 1943)" },
+    sources: [
+      { title: { zh: "英国帝国战争博物馆 · 斯大林格勒档案", en: "Imperial War Museums · Battle of Stalingrad" }, note: { zh: "保卢斯元帅率部投降，9.1万德军被俘，成为二战东线根本转折点。", en: "Field Marshal Paulus and 91,000 survivors surrendered, turning the tide of WWII." }, url: "https://www.iwm.org.uk/history/what-you-need-to-know-about-the-battle-of-stalingrad" }
+    ]
+  },
+
+  /* ==================== 淝水之战 · 洛涧夺气与半渡破秦 ==================== */
+  "feishui-383:luojian-night-raid:2": {
+    camera: { pitch: 38, yaw: -8, zoom: 1.14, panX: -48, panY: 18 },
+    compareUnits: ["jin-laozhi"],
+    compareLabel: { zh: "奇袭对照 · 刘牢之五千北府精兵夜渡洛涧斩梁成", en: "Night Raid · Liu Laozhi's 5,000 Beifu Veterans Crush 50,000 at Luojian" },
+    precision: { zh: "史实地点：洛涧入淮处（太元八年十一月）", en: "Verified site: Luo Stream Confluence with Huai (Nov 383 AD)" },
+    sources: [
+      { title: { zh: "《晋书·刘牢之传》", en: "Book of Jin · Biography of Liu Laozhi" }, note: { zh: "牢之直前渡水，斩成及其弟云，又分兵断其归津，秦步骑崩溃，争赴淮水，死者万五千人。", en: "Liu Laozhi crossed the stream, slew Liang Cheng, and cut the escape ford—drowning 15,000 Qin troops." }, url: "https://zh.wikisource.org/wiki/晉書/卷084" }
+    ]
+  },
+  "feishui-383:bagong-psywar:1": {
+    camera: { pitch: 36, yaw: -14, zoom: 1.18, panX: 16, panY: 24 },
+    precision: { zh: "史实地点：寿阳城头北望八公山（太元八年十一月）", en: "Verified site: Shouyang Ramparts Facing Mt. Bagong (Nov 383 AD)" },
+    sources: [
+      { title: { zh: "《晋书·苻坚载记下》", en: "Book of Jin · Chronicle of Fu Jian II" }, note: { zh: "坚与苻融登城而望王师，见部阵齐整，将士精锐；又北望八公山上草木，皆类人形。", en: "Atop Shouyang wall, Fu Jian saw Jin's crisp array and mistook swaying trees on Mt. Bagong for soldiers." }, url: "https://zh.wikisource.org/wiki/晉書/卷114" }
+    ]
+  },
+  "feishui-383:feishui-rout:1": {
+    camera: { pitch: 38, yaw: -10, zoom: 1.12, panX: 28, panY: 14 },
+    compareUnits: [
+      "jin-main",
+      { from: [390, 354], to: [256, 274], side: "blue" }
+    ],
+    compareLabel: { zh: "决胜瞬间 · 秦阵一退大乱，谢玄八千精骑抢渡淝水斩苻融", en: "Decisive Instant · Qin Pullback Turns to Stampede as 8,000 Jin Cavalry Cross" },
+    precision: { zh: "史实渡口：寿阳东侧淝水（公元383年十一月）", en: "Verified crossing: Fei River East of Shouyang (Nov 383 AD)" },
+    sources: [
+      { title: { zh: "《资治通鉴·卷一百零五》", en: "Zizhi Tongjian (Vol. 105)" }, note: { zh: "朱序在阵后大呼“秦兵败矣”，谢玄、谢琰、桓伊以精锐八千涉渡淝水，苻融马倒被杀，秦兵大败。", en: "Zhu Xu shouted 'Qin is beaten!' behind the array as Xie Xuan's 8,000 horsemen crossed and slew Fu Rong." }, url: "https://zh.wikisource.org/wiki/資治通鑑/卷105" }
+    ]
+  },
+
+  /* ==================== 赤壁之战 · 连环火攻与三分奠基 ==================== */
+  "chibi-208:changban-alliance:3": {
+    camera: { pitch: 38, yaw: -8, zoom: 1.04, panX: -92, panY: 4 },
+    compareUnits: ["wu-zhouyu", "shu-liubei"],
+    compareLabel: { zh: "同盟会师 · 柴桑拔剑定盟，周瑜三万水师溯江会合刘备", en: "Coalition Forged · Zhou Yu's 30,000 Marines Sail West to Join Liu Bei" },
+    precision: { zh: "史实地点：柴桑议事与樊口会师（建安十三年十月）", en: "Verified sites: Chaisang Council & Fankou Junction (Oct 208 AD)" },
+    sources: [
+      { title: { zh: "《三国志·吴书·周瑜传》", en: "Records of the Three Kingdoms · Zhou Yu" }, note: { zh: "孙权拔刀斫前奏案，遂遣周瑜、程普与备并力逆操。", en: "Sun Quan sliced his desk in resolve and sent Zhou Yu and Cheng Pu with 30,000 troops to join Liu Bei." }, url: "https://zh.wikisource.org/wiki/三國志/卷54" }
+    ]
+  },
+  "chibi-208:fire-at-wulin:1": {
+    camera: { pitch: 36, yaw: -12, zoom: 1.2, panX: 18, panY: -28 },
+    compareUnits: [
+      "wu-huanggai",
+      { from: [478, 446], to: [396, 396], side: "red" }
+    ],
+    compareLabel: { zh: "烈火破阵 · 黄盖十艘膏油蒙冲借东南风二里发火，直撞乌林连环舟", en: "Firestroke · Huang Gai's 10 Blazing Ships Slam Into Cao's Chained Armada" },
+    precision: { zh: "史实决战点：长江南岸赤壁—北岸乌林（建安十三年冬）", en: "Verified site: Red Cliffs (South Bank) to Wulin (North Bank), Winter 208 AD" },
+    sources: [
+      { title: { zh: "《三国志·吴书·周瑜传 / 黄盖传》", en: "Records of the Three Kingdoms · Zhou Yu & Huang Gai" }, note: { zh: "时东南风急，盖以十舰最著前，中江举帆，去北军二里余同时发火，火烈风猛，烧尽北船，延及岸上营落。", en: "Before a fierce southeast wind, Huang Gai ignited ten ships two li out, burning the fleet and shore camps." }, url: "https://zh.wikisource.org/wiki/三國志/卷54" }
+    ]
+  },
+  "chibi-208:huarong-pursuit:1": {
+    camera: { pitch: 38, yaw: -6, zoom: 1.08, panX: 96, panY: 16 },
+    compareUnits: [
+      "wu-zhouyu",
+      { from: [396, 396], to: [142, 318], side: "blue" }
+    ],
+    compareLabel: { zh: "水陆穷追 · 曹操焚余船踏泥败走华容道，孙刘追至南郡", en: "Pursuit Vector · Cao Cao Flees Through Huarong Mud as Allies Drive on Jiangling" },
+    precision: { zh: "史实退路：云梦泽华容道至江陵（208年十二月）", en: "Verified route: Huarong Trail across Yunmeng Marshes to Jiangling (Dec 208 AD)" },
+    sources: [
+      { title: { zh: "裴松之注引《山阳公载记》", en: "Pei Songzhi Commentary · Shanyang Gong Zaiji" }, note: { zh: "公船舰为备所烧，引军从华容道步归，遇泥泞，道不通，悉使羸兵负草填之，骑乃得过。", en: "With his ships burned, Cao retreated via Huarong Trail, ordering weak troops to lay grass over deep mud." }, url: "https://zh.wikisource.org/wiki/三國志/卷01" }
     ]
   }
 };

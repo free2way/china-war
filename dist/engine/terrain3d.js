@@ -165,6 +165,12 @@ export function getBattleEnvLabel(battleId, lang = "zh") {
         return "Dutch Lowlands · Rhine & Waal Corridor";
       case "sinai-1973":
         return "Suez Canal & Bitter Lakes · Sinai Desert Passes";
+      case "stalingrad-1942":
+        return "Don–Volga Steppe · Mamayev Kurgan · -30°C Frozen Front";
+      case "feishui-383":
+        return "Jiang–Huai Plains · Mt. Bagong & Fei River · 383 AD";
+      case "chibi-208":
+        return "Middle Yangtze · Red Cliffs & Yunmeng Marshes · 208 AD";
       default:
         return "3D Relief Sandtable · Tactical Simulation";
     }
@@ -182,6 +188,12 @@ export function getBattleEnvLabel(battleId, lang = "zh") {
       return "荷兰低地河网 · 莱茵河与瓦尔河走廊";
     case "sinai-1973":
       return "苏伊士运河与大苦湖 · 西奈荒漠与山口棱线";
+    case "stalingrad-1942":
+      return "顿河—伏尔加河阶地 · 马马耶夫岗 · -30℃ 冰封雪原";
+    case "feishui-383":
+      return "江淮平原 · 八公山麓与淝水古津 · 公元383年";
+    case "chibi-208":
+      return "长江中游 · 赤壁矶头与云梦大泽 · 公元208年冬";
     default:
       return "三维高程地形沙盘 · 实时态势推演";
   }
@@ -703,6 +715,211 @@ function getTerrainProfile(battleId) {
         }
       };
 
+    case "stalingrad-1942":
+      return {
+        seed: 1942,
+        heightScale: 0.34,
+        contourStep: 13.0,
+        snowLevel: 0.28,
+        weather: "snow",
+        fogColor: [0.06, 0.08, 0.11],
+        palette: {
+          low: [0.22, 0.25, 0.27],
+          mid: [0.42, 0.46, 0.50],
+          high: [0.68, 0.74, 0.80],
+          peak: [0.88, 0.92, 0.96],
+          rock: [0.33, 0.35, 0.38],
+          road: [0.68, 0.60, 0.45],
+          water: [0.48, 0.68, 0.82],
+          waterDeep: [0.20, 0.38, 0.54],
+          skirtTop: [0.24, 0.27, 0.31],
+          skirtBottom: [0.07, 0.09, 0.12]
+        },
+        sample(x, y) {
+          const nx = x / MAP_W;
+          const ny = y / MAP_H;
+          const dVolga = distToPolyline(x, y, [
+            [676, 34],
+            [620, 192],
+            [598, 256],
+            [584, 324],
+            [578, 372],
+            [588, 448],
+            [726, 588],
+            [836, 686]
+          ]);
+          const dDon = distToPolyline(x, y, [
+            [135, 38],
+            [208, 128],
+            [278, 186],
+            [416, 234],
+            [408, 282],
+            [372, 348],
+            [332, 428],
+            [238, 602],
+            [194, 686]
+          ]);
+          const dChir = distToPolyline(x, y, [[92, 388], [212, 408], [332, 428]]);
+          const dMyshkova = distToPolyline(x, y, [[312, 562], [442, 526], [538, 548]]);
+
+          // 伏尔加河西岸陡峭高地与东岸低缓阶地对比
+          const westPlateau = 1 - smoothstep(555, 620, x);
+          let h = 0.14 + westPlateau * 0.11 + fbm(nx * 5.6, ny * 5.2, 1942, 3) * 0.20;
+          h += erodedMountain(nx * 4.4, ny * 4.2, 1942, 3) * westPlateau * 0.18;
+          // 马马耶夫岗 102.0 制高点与顿河右岸白垩高地、叶尔格尼高地北端
+          h += gauss(Math.hypot(x - 568, y - 322), 34) * 0.34;
+          h += gauss(Math.hypot(x - 326, y - 204), 64) * 0.26;
+          h += gauss(Math.hypot(x - 468, y - 504), 68) * 0.22;
+
+          h *= 1 - gauss(dVolga, 30) * 0.78;
+          h *= 1 - gauss(dDon, 20) * 0.68;
+          h *= 1 - gauss(Math.min(dChir, dMyshkova), 13) * 0.45;
+
+          const water = Math.max(
+            smoothstep(21.0, 8.0, dVolga),
+            smoothstep(13.0, 4.8, dDon) * 0.94,
+            smoothstep(8.5, 3.2, Math.min(dChir, dMyshkova)) * 0.78
+          );
+          if (water > 0.22) h = Math.min(h, 0.032 + (1 - water) * 0.03);
+
+          const dKalachRail = distToPolyline(x, y, [[180, 344], [372, 348], [468, 338], [508, 308], [574, 372]]);
+          const dSouthRail = distToPolyline(x, y, [[374, 628], [442, 526], [588, 448], [574, 372]]);
+          const road = smoothstep(8.0, 2.8, Math.min(dKalachRail, dSouthRail)) * (1 - water);
+          return { h: Math.max(0.02, Math.min(0.95, h)), water: Math.min(1, water), road };
+        }
+      };
+
+    case "feishui-383":
+      return {
+        seed: 383,
+        heightScale: 0.37,
+        contourStep: 13.5,
+        snowLevel: 9.0,
+        weather: "none",
+        fogColor: [0.06, 0.09, 0.11],
+        palette: {
+          low: [0.15, 0.27, 0.17],
+          mid: [0.27, 0.38, 0.21],
+          high: [0.44, 0.45, 0.29],
+          peak: [0.62, 0.59, 0.48],
+          rock: [0.38, 0.37, 0.33],
+          road: [0.74, 0.64, 0.45],
+          water: [0.21, 0.47, 0.56],
+          waterDeep: [0.10, 0.26, 0.36],
+          skirtTop: [0.23, 0.24, 0.20],
+          skirtBottom: [0.07, 0.09, 0.08]
+        },
+        sample(x, y) {
+          const nx = x / MAP_W;
+          const ny = y / MAP_H;
+          const dHuai = distToPolyline(x, y, [
+            [44, 266],
+            [226, 274],
+            [316, 264],
+            [386, 252],
+            [442, 244],
+            [532, 266],
+            [744, 244],
+            [844, 228]
+          ]);
+          const dFei = distToPolyline(x, y, [[462, 548], [426, 442], [406, 352], [396, 298], [386, 252]]);
+          const dYangtze = distToPolyline(x, y, [[578, 694], [712, 594], [844, 514]]);
+          const dYing = distToPolyline(x, y, [[108, 86], [176, 178], [226, 274]]);
+          const dLuojian = distToPolyline(x, y, [[562, 412], [536, 322], [532, 266]]);
+
+          let h = 0.15 + fbm(nx * 5.4, ny * 5.0, 383, 3) * 0.18;
+          // 八公山连绵翠嶂（淝水东北侧）与硖石夹岸、大别余脉、建康钟山
+          h += gauss(Math.hypot((x - 456) * 0.9, y - 288), 40) * 0.44;
+          h += gauss(Math.hypot(x - 436, y - 242), 26) * 0.26;
+          h += erodedMountain(nx * 4.6, ny * 4.2, 383, 4) * smoothstep(380, 560, y) * (1 - smoothstep(320, 480, x)) * 0.42;
+          h += gauss(Math.hypot(x - 766, y - 590), 42) * 0.28;
+
+          h *= 1 - gauss(Math.min(dHuai, dYangtze), 24) * 0.72;
+          h *= 1 - gauss(dFei, 17) * 0.65;
+          h *= 1 - gauss(Math.min(dYing, dLuojian), 13) * 0.52;
+
+          const water = Math.max(
+            smoothstep(19.0, 7.2, dYangtze),
+            smoothstep(14.5, 5.2, dHuai) * 0.95,
+            smoothstep(12.0, 4.4, dFei) * 0.92,
+            smoothstep(8.5, 3.2, Math.min(dYing, dLuojian)) * 0.80
+          );
+          if (water > 0.2) h = Math.min(h, 0.032 + (1 - water) * 0.03);
+
+          const dPostRoad = distToPolyline(x, y, [[176, 178], [258, 312], [344, 352], [536, 322], [708, 458], [748, 598]]);
+          const road = smoothstep(8.0, 2.8, dPostRoad) * (1 - water);
+          return { h: Math.max(0.02, Math.min(0.95, h)), water: Math.min(1, water), road };
+        }
+      };
+
+    case "chibi-208":
+      return {
+        seed: 208,
+        heightScale: 0.41,
+        contourStep: 14.0,
+        snowLevel: 9.0,
+        weather: "none",
+        fogColor: [0.09, 0.07, 0.06],
+        palette: {
+          low: [0.13, 0.25, 0.15],
+          mid: [0.24, 0.37, 0.19],
+          high: [0.43, 0.44, 0.26],
+          peak: [0.60, 0.54, 0.42],
+          rock: [0.52, 0.27, 0.20],
+          road: [0.74, 0.62, 0.44],
+          water: [0.19, 0.45, 0.54],
+          waterDeep: [0.09, 0.24, 0.34],
+          skirtTop: [0.25, 0.21, 0.18],
+          skirtBottom: [0.08, 0.06, 0.06]
+        },
+        sample(x, y) {
+          const nx = x / MAP_W;
+          const ny = y / MAP_H;
+          // 浩瀚长江水道：精准穿过江陵南侧、乌林(396,396)与赤壁(436,456)之间、夏口樊口、柴桑北侧
+          const dYangtze = distToPolyline(x, y, [
+            [42, 304],
+            [142, 334],
+            [248, 398],
+            [326, 432],
+            [416, 426],
+            [526, 372],
+            [618, 318],
+            [736, 408],
+            [846, 394]
+          ]);
+          const dHan = distToPolyline(x, y, [[342, 42], [368, 92], [448, 198], [608, 286], [618, 318]]);
+          const dXiang = distToPolyline(x, y, [[298, 432], [272, 548], [214, 646]]);
+          const dongting = Math.hypot((x - 238) / 56, (y - 578) / 30);
+
+          // 江南丘陵赤矶陡立 vs 江北云梦泽低湿平畴
+          const southHills = smoothstep(390, 520, y);
+          let h = 0.13 + fbm(nx * 5.2, ny * 4.8, 208, 3) * 0.18;
+          h += erodedMountain(nx * 4.5, ny * 4.2, 208, 4) * southHills * 0.38;
+          // 赤壁南岸丹崖矶头、幕阜山余脉、柴桑庐山北麓及荆山当阳丘陵
+          h += gauss(Math.hypot(x - 442, y - 468), 36) * 0.38;
+          h += gauss(Math.hypot(x - 596, y - 526), 68) * 0.34;
+          h += gauss(Math.hypot(x - 764, y - 472), 54) * 0.34;
+          h += gauss(Math.hypot(x - 186, y - 148), 64) * 0.32;
+          // 云梦泽（华容道一带）低洼湿地压平
+          h *= 1 - gauss(Math.hypot(x - 274, y - 344), 68) * 0.42;
+
+          h *= 1 - gauss(dYangtze, 32) * 0.78;
+          h *= 1 - gauss(Math.min(dHan, dXiang), 18) * 0.64;
+
+          const water = Math.max(
+            smoothstep(21.5, 8.5, dYangtze),
+            smoothstep(12.0, 4.4, dHan) * 0.90,
+            smoothstep(11.0, 4.0, dXiang) * 0.85,
+            smoothstep(1.06, 0.72, dongting) * 0.88
+          );
+          if (water > 0.2) h = Math.min(h, 0.030 + (1 - water) * 0.03);
+
+          const dHuarongRoad = distToPolyline(x, y, [[396, 396], [268, 334], [142, 318], [242, 206], [368, 92]]);
+          const road = smoothstep(8.0, 2.8, dHuarongRoad) * (1 - water);
+          return { h: Math.max(0.02, Math.min(0.95, h)), water: Math.min(1, water), road };
+        }
+      };
+
     default:
       return {
         seed: 777,
@@ -932,6 +1149,32 @@ const TERRAIN_FS = `
         land = mix(land, vec3(0.41, 0.45, 0.28), smoothstep(0.34, 0.68, h));
         land = mix(land, vec3(0.57, 0.56, 0.48), smoothstep(0.68, 0.94, h));
         land = mix(land, vec3(0.40, 0.39, 0.35) * strataBand, cliffMask * 0.78);
+      } else if (abs(uBattleCode - 7.0) < 0.2) {
+        vec3 steppeLow = mix(vec3(0.28, 0.30, 0.27), vec3(0.42, 0.40, 0.34), fieldPatch * 0.34);
+        land = mix(steppeLow, vec3(0.48, 0.53, 0.58), smoothstep(0.05, 0.30, h));
+        land = mix(land, vec3(0.74, 0.79, 0.85), smoothstep(0.30, 0.60, h));
+        land = mix(land, vec3(0.90, 0.93, 0.97), smoothstep(0.60, 0.92, h));
+        float snow = smoothstep(uSnowLevel - 0.10, uSnowLevel + 0.14, h - slope * 0.36);
+        land = mix(land, vec3(0.88, 0.91, 0.96), snow * 0.86);
+        float urbanRubble = 1.0 - smoothstep(0.03, 0.11, length(vUv - vec2(0.655, 0.455)));
+        land = mix(land, vec3(0.26, 0.25, 0.26), urbanRubble * 0.58 * (1.0 - water));
+        land = mix(land, vec3(0.34, 0.36, 0.40) * strataBand, cliffMask * 0.84);
+      } else if (abs(uBattleCode - 8.0) < 0.2) {
+        float huaiNorth = 1.0 - smoothstep(0.28, 0.44, vUv.y);
+        vec3 baseLow = mix(vec3(0.20, 0.33, 0.16), vec3(0.43, 0.39, 0.23), huaiNorth * 0.56);
+        baseLow = mix(baseLow, vec3(0.39, 0.40, 0.22), fieldPatch * 0.32 * (1.0 - smoothstep(0.14, 0.30, h)));
+        land = mix(baseLow, vec3(0.26, 0.38, 0.18), smoothstep(0.06, 0.35, h));
+        land = mix(land, vec3(0.43, 0.45, 0.29), smoothstep(0.35, 0.66, h));
+        land = mix(land, vec3(0.61, 0.59, 0.52), smoothstep(0.66, 0.94, h));
+        land = mix(land, vec3(0.41, 0.39, 0.35) * strataBand, cliffMask * 0.82);
+      } else if (abs(uBattleCode - 9.0) < 0.2) {
+        float yunmengMarsh = (1.0 - smoothstep(0.38, 0.56, vUv.y)) * (1.0 - smoothstep(0.20, 0.36, h));
+        vec3 baseLow = mix(vec3(0.19, 0.32, 0.15), vec3(0.28, 0.34, 0.18), yunmengMarsh * 0.65);
+        baseLow = mix(baseLow, vec3(0.36, 0.38, 0.21), fieldPatch * 0.28 * (1.0 - smoothstep(0.14, 0.30, h)));
+        land = mix(baseLow, vec3(0.25, 0.37, 0.18), smoothstep(0.06, 0.34, h));
+        land = mix(land, vec3(0.44, 0.44, 0.27), smoothstep(0.34, 0.66, h));
+        land = mix(land, vec3(0.60, 0.55, 0.46), smoothstep(0.66, 0.94, h));
+        land = mix(land, vec3(0.56, 0.29, 0.21) * strataBand, cliffMask * 0.88);
       } else {
         float westOasis = (1.0 - smoothstep(0.39, 0.44, vUv.x)) * (1.0 - smoothstep(0.24, 0.45, h));
         vec3 oasisField = mix(vec3(0.19, 0.32, 0.15), vec3(0.33, 0.36, 0.19), fieldPatch * 0.42);
@@ -951,11 +1194,12 @@ const TERRAIN_FS = `
         land = mix(land, roadCol, smoothstep(0.12, 0.68, road) * 0.80);
       }
 
+      bool isWinterMap = abs(uBattleCode - 3.0) < 0.2 || abs(uBattleCode - 7.0) < 0.2;
       if (uShowHex > 0.5) {
         float hexLine = smoothstep(0.932, 0.985, hDist);
         float terrainFade = (1.0 - smoothstep(0.26, 0.55, slope)) * (1.0 - smoothstep(0.62, 0.86, h)) * (1.0 - water * 0.86);
-        vec3 hexTint = abs(uBattleCode - 3.0) < 0.2 ? vec3(0.22, 0.28, 0.34) : vec3(0.86, 0.80, 0.64);
-        float hexStrength = abs(uBattleCode - 3.0) < 0.2 ? 0.22 : 0.25;
+        vec3 hexTint = isWinterMap ? vec3(0.22, 0.28, 0.34) : vec3(0.86, 0.80, 0.64);
+        float hexStrength = isWinterMap ? 0.22 : 0.25;
         land = mix(land, hexTint, hexLine * hexStrength * terrainFade);
       }
 
@@ -1006,6 +1250,9 @@ const TERRAIN_FS = `
         float isSea = smoothstep(0.60, 0.72, vUv.y);
         wShallow = mix(vec3(0.66, 0.84, 0.95), vec3(0.18, 0.39, 0.54), isSea);
         wDeep    = mix(vec3(0.44, 0.67, 0.84), vec3(0.08, 0.20, 0.33), isSea);
+      } else if (abs(uBattleCode - 7.0) < 0.2) {
+        wShallow = vec3(0.58, 0.76, 0.89);
+        wDeep    = vec3(0.24, 0.44, 0.62);
       } else if (abs(uBattleCode - 6.0) < 0.2) {
         wShallow = vec3(0.16, 0.52, 0.64);
         wDeep    = vec3(0.07, 0.27, 0.41);
@@ -1023,8 +1270,8 @@ const TERRAIN_FS = `
       float diff = max(dot(N, L), 0.0);
       float fill = max(dot(N, normalize(vec3(-0.65, -0.45, 0.55))), 0.0) * 0.32;
       float ao = 0.56 + 0.44 * smoothstep(0.0, 0.48, h);
-      vec3 sunTint = abs(uBattleCode - 3.0) < 0.2 ? vec3(1.14, 1.16, 1.22) : vec3(1.18, 1.09, 0.94);
-      vec3 skyTint = abs(uBattleCode - 3.0) < 0.2 ? vec3(0.58, 0.69, 0.82) : vec3(0.54, 0.65, 0.76);
+      vec3 sunTint = isWinterMap ? vec3(1.14, 1.16, 1.22) : vec3(1.18, 1.09, 0.94);
+      vec3 skyTint = isWinterMap ? vec3(0.58, 0.69, 0.82) : vec3(0.54, 0.65, 0.76);
       vec3 lit = baseCol * (skyTint * 0.38 + sunTint * diff * 0.95 + skyTint * fill) * ao;
 
       vec3 H = normalize(L + V);
@@ -1094,6 +1341,11 @@ const TERRAIN_FS = `
       if (abs(uBattleCode - 4.0) < 0.2) {
         float beachBand = smoothstep(0.32, 0.44, vUv.y) * (1.0 - smoothstep(0.44, 0.50, vUv.y)) * smoothstep(0.02, 0.28, water + (0.18 - h));
         land = mix(land, vec3(0.78, 0.70, 0.50), clamp(beachBand, 0.0, 1.0) * 0.65);
+      } else if (abs(uBattleCode - 7.0) < 0.2) {
+        float urbanRubble = 1.0 - smoothstep(0.03, 0.11, length(vUv - vec2(0.655, 0.455)));
+        land = mix(land, vec3(0.24, 0.23, 0.25), urbanRubble * 0.62 * (1.0 - water));
+      } else if (abs(uBattleCode - 9.0) < 0.2) {
+        land = mix(land, vec3(0.58, 0.27, 0.19) * strataBand, cliffMask * 0.86);
       }
     }
 
@@ -1127,6 +1379,9 @@ const TERRAIN_FS = `
       float isSea = smoothstep(0.60, 0.72, vUv.y);
       wShallow = mix(vec3(0.64, 0.83, 0.95), vec3(0.18, 0.40, 0.56), isSea);
       wDeep    = mix(vec3(0.42, 0.66, 0.84), vec3(0.07, 0.19, 0.32), isSea);
+    } else if (abs(uBattleCode - 7.0) < 0.2) {
+      wShallow = vec3(0.58, 0.77, 0.90);
+      wDeep    = vec3(0.22, 0.42, 0.60);
     } else if (abs(uBattleCode - 6.0) < 0.2) {
       wShallow = vec3(0.17, 0.54, 0.66);
       wDeep    = vec3(0.07, 0.28, 0.43);
@@ -1151,8 +1406,9 @@ const TERRAIN_FS = `
     float rim = pow(1.0 - max(dot(N, V), 0.0), 3.0) * (0.26 + 0.42 * h);
     float ao = 0.54 + 0.46 * smoothstep(0.0, 0.50, h);
     float crDiff = mix(diff, smoothstep(0.08, 0.84, diff), 0.42);
-    vec3 crSun = abs(uBattleCode - 3.0) < 0.2 ? vec3(1.14, 1.16, 1.22) : vec3(1.22, 1.11, 0.93);
-    vec3 crSky = abs(uBattleCode - 3.0) < 0.2 ? vec3(0.56, 0.68, 0.82) : vec3(0.52, 0.62, 0.66);
+    bool isWinterGame = abs(uBattleCode - 3.0) < 0.2 || abs(uBattleCode - 7.0) < 0.2;
+    vec3 crSun = isWinterGame ? vec3(1.14, 1.16, 1.22) : vec3(1.22, 1.11, 0.93);
+    vec3 crSky = isWinterGame ? vec3(0.56, 0.68, 0.82) : vec3(0.52, 0.62, 0.66);
     vec3 lit = baseCol * (crSky * 0.42 + crSun * crDiff * 0.98 + crSky * fill) * ao;
     lit += vec3(0.46, 0.44, 0.38) * rim * (1.0 - water * 0.45);
 
@@ -1701,13 +1957,13 @@ export class Terrain3DEngine {
         const s = this.profile.sample(mx, my);
         let kind = "grass";
         if (s.water > 0.36) kind = "water";
-        else if (bId === "changjin-1950" && s.h > 0.40) kind = "snow";
+        else if ((bId === "changjin-1950" || bId === "stalingrad-1942") && s.h > 0.34) kind = "snow";
         else if (bId === "sinai-1973" && mx > 410 && s.h < 0.56) kind = "desert";
         else if (s.h > 0.62) kind = "mountain";
         else if (s.h > 0.38) kind = "hill";
         else if (fbm(mx * 0.014, my * 0.014, (this.profile.seed || 100) + 55, 2) > 0.44 && !(bId === "sinai-1973" && mx > 390)) {
           kind = "forest";
-        } else if (my < 320 || bId === "guandu-200") {
+        } else if (my < 320 || bId === "guandu-200" || bId === "stalingrad-1942") {
           kind = "plains";
         }
 
@@ -2092,8 +2348,12 @@ export class Terrain3DEngine {
         pushPyramid(wx, wy, wz + towerH, wz + towerH + (isCap ? 0.028 : 0.020), towerW * 1.25, towerW * 1.25, roofCol);
       });
     } else {
-      const isEast = this.battleId === "chishui-1935" || this.battleId === "guandu-200";
-      const isSnow = this.battleId === "changjin-1950";
+      const isEast =
+        this.battleId === "chishui-1935" ||
+        this.battleId === "guandu-200" ||
+        this.battleId === "feishui-383" ||
+        this.battleId === "chibi-208";
+      const isSnow = this.battleId === "changjin-1950" || this.battleId === "stalingrad-1942";
       const isDesert = this.battleId === "sinai-1973";
       const wallCol = isDesert ? [0.80, 0.72, 0.58] : [0.74, 0.71, 0.65];
       const roofMain = isSnow
@@ -2317,13 +2577,14 @@ export class Terrain3DEngine {
     // 1. 全战役地域自适应微缩山林（自动避开水域、公路与荒漠，按温带/寒带区分阔叶团簇林与寒带针叶松）
     const seed = this.profile.seed || 100;
     const bId = this.battleId || "";
-    const isSnow = bId === "changjin-1950";
+    const isSnow = bId === "changjin-1950" || bId === "stalingrad-1942";
     const isDesert = bId === "sinai-1973";
-    const treeSamples = isDesert ? 260 : bId === "chishui-1935" ? 960 : 820;
+    const treeSamples = isDesert ? 260 : bId === "stalingrad-1942" ? 520 : bId === "chishui-1935" || bId === "chibi-208" ? 960 : 820;
     for (let i = 0; i < treeSamples; i++) {
       const mx = 34 + hash2(i, 11, seed) * (MAP_W - 68);
       const my = 34 + hash2(i, 17, seed) * (MAP_H - 68);
       if (isDesert && mx > 372) continue; // 西奈半岛仅在苏伊士运河西岸尼罗河绿洲带生长林木
+      if (bId === "stalingrad-1942" && Math.hypot(mx - 580, my - 336) < 48) continue; // 斯大林格勒核心废墟区不生长林木
       if (bId === "chishui-1935") {
         if (Math.hypot(mx - 552, my - 410) < 34 || Math.hypot(mx - 570, my - 535) < 36 || Math.hypot(mx - 276, my - 658) < 32) {
           continue;
@@ -2482,7 +2743,10 @@ export class Terrain3DEngine {
       "changjin-1950": 3.0,
       "normandy-1944": 4.0,
       "market-garden-1944": 5.0,
-      "sinai-1973": 6.0
+      "sinai-1973": 6.0,
+      "stalingrad-1942": 7.0,
+      "feishui-383": 8.0,
+      "chibi-208": 9.0
     };
     const battleCode = battleCodeMap[this.battleId] || 1.0;
     gl.uniform1f(gl.getUniformLocation(this.terrainProg, "uContourStep"), this.profile.contourStep);

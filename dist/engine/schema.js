@@ -121,6 +121,46 @@ export const THEME_PRESETS = {
     ink: "#1c1813",
     muted: "#6b6254",
     closingBg: "#2e1d10"
+  },
+  "stalingrad-steel": {
+    id: "stalingrad-steel",
+    accent: "#c43c2f",
+    accentBright: "#e45a4b",
+    accentDark: "#87231a",
+    accentSoft: "rgba(196, 60, 47, 0.19)",
+    opposing: "#6f8b9e",
+    opposingSoft: "rgba(111, 139, 158, 0.22)",
+    gold: "#d4af5f",
+    riverKey: "rgba(98, 152, 186, 0.86)",
+    stageBg: "#0e1216",
+    stageBgAlt: "#161d24",
+    stageGlow: "rgba(123, 143, 158, 0.16)",
+    paper: "#e6e8ea",
+    paperLight: "#f2f4f5",
+    paperMuted: "#d4d9dd",
+    ink: "#161b20",
+    muted: "#58636d",
+    closingBg: "#2a1818"
+  },
+  "chibi-crimson": {
+    id: "chibi-crimson",
+    accent: "#b8452e",
+    accentBright: "#df5e43",
+    accentDark: "#7f2918",
+    accentSoft: "rgba(184, 69, 46, 0.19)",
+    opposing: "#5e8798",
+    opposingSoft: "rgba(94, 135, 152, 0.22)",
+    gold: "#d8a64c",
+    riverKey: "rgba(84, 148, 168, 0.86)",
+    stageBg: "#14100e",
+    stageBgAlt: "#211915",
+    stageGlow: "rgba(184, 69, 46, 0.16)",
+    paper: "#ece4d4",
+    paperLight: "#f6f0e4",
+    paperMuted: "#ded2bc",
+    ink: "#1c1613",
+    muted: "#695e53",
+    closingBg: "#311812"
   }
 };
 

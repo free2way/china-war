@@ -1110,6 +1110,9 @@ html[lang="en"] .cb-kicker { letter-spacing: .14em; }
 }
 .map-action-pill:hover { background: rgba(255, 255, 255, .12); border-color: rgba(255, 255, 255, .28); }
 .map-action-pill.is-active { background: var(--accent); border-color: transparent; color: #fff; }
+html[lang="en"] .map-quick-actions { gap: 4px; }
+html[lang="en"] .map-action-pill { padding: 5px 8px; font-size: 10.5px; letter-spacing: .01em; }
+html[lang="en"] .map-style-quick button { padding: 4px 8px; font-size: 10.5px; }
 .map-settings-wrap { position: relative; }
 .map-settings-panel {
   position: absolute;
@@ -1879,6 +1882,24 @@ body[data-theme="sinai-desert-ochre"] .map-stage[data-map-style="game"] {
     radial-gradient(84% 62% at 52% 16%, rgba(244, 176, 92, .26), transparent 64%),
     radial-gradient(56% 48% at 44% 78%, rgba(56, 152, 178, .18), transparent 70%),
     linear-gradient(180deg, #281f15 0%, #1b150e 60%, #110d09 100%);
+}
+body[data-theme="stalingrad-steel"] .map-stage[data-map-style="game"] {
+  background:
+    radial-gradient(86% 64% at 50% 14%, rgba(148, 192, 228, .26), transparent 64%),
+    radial-gradient(58% 45% at 54% 84%, rgba(196, 60, 47, .16), transparent 72%),
+    linear-gradient(180deg, #16222e 0%, #111820 60%, #0b1015 100%);
+}
+body[data-theme="jin-azure"] .map-stage[data-map-style="game"] {
+  background:
+    radial-gradient(84% 62% at 50% 16%, rgba(106, 176, 208, .25), transparent 64%),
+    radial-gradient(58% 46% at 50% 84%, rgba(84, 138, 118, .18), transparent 70%),
+    linear-gradient(180deg, #16242d 0%, #111b22 60%, #0c1217 100%);
+}
+body[data-theme="chibi-crimson"] .map-stage[data-map-style="game"] {
+  background:
+    radial-gradient(84% 62% at 48% 18%, rgba(226, 102, 62, .26), transparent 64%),
+    radial-gradient(58% 46% at 50% 84%, rgba(84, 148, 168, .18), transparent 70%),
+    linear-gradient(180deg, #271915 0%, #1a120f 60%, #110c0a 100%);
 }
 
 /* 游戏风：金属描金城池/关隘缎带铭牌 */

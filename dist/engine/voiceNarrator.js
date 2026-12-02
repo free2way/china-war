@@ -1,15 +1,26 @@
 // 战史沙盘 · 播音级神经网络男声 MP3 双语解说引擎（中文 YunyangNeural / 英文 AndrewMultilingualNeural）
 // 彻底告别浏览器机械 TTS，全平台 Chrome / Safari / Firefox / 移动端一致呈现流畅浑厚真人级播音质感。
 
+const PREGENERATED_AUDIO_BATTLES = new Set([
+  "chishui-1935",
+  "guandu-200",
+  "changjin-1950",
+  "normandy-1944",
+  "market-garden-1944",
+  "sinai-1973"
+]);
+
 export class VoiceNarrator {
   constructor() {
     this.enabled = false;
     this.speaking = false;
     this.paused = false;
     this.activeClipKey = null;
+    this.usingSpeechSynth = false;
     this.playToken = 0;
     this.audio = typeof Audio !== "undefined" ? new Audio() : null;
     this.preloadAudio = typeof Audio !== "undefined" ? new Audio() : null;
+    this.synth = typeof window !== "undefined" && "speechSynthesis" in window ? window.speechSynthesis : null;
     this.audioCtx = null;
 
     if (this.audio) {
@@ -45,6 +56,7 @@ export class VoiceNarrator {
 
   preload(battleId, phaseId, turnIndex, lang = "zh") {
     if (!this.preloadAudio || battleId == null || phaseId == null || turnIndex == null) return;
+    if (!PREGENERATED_AUDIO_BATTLES.has(battleId)) return;
     const url = this.buildClipUrl(battleId, phaseId, turnIndex, lang);
     if (this.preloadAudio.dataset?.src === url) return;
     try {
@@ -59,6 +71,12 @@ export class VoiceNarrator {
     this.speaking = false;
     this.paused = false;
     this.activeClipKey = null;
+    this.usingSpeechSynth = false;
+    if (this.synth) {
+      try {
+        this.synth.cancel();
+      } catch (_) {}
+    }
     if (this.audio) {
       try {
         this.audio.onplaying = null;
@@ -147,8 +165,8 @@ export class VoiceNarrator {
     return Math.max(0, Math.min(1, this.audio.currentTime / dur));
   }
 
-  playClip({ battleId, phaseId, turnIndex, lang = "zh", nextTurnIndex = null, onStart, onEnd } = {}) {
-    if (!this.enabled || !this.audio || !battleId || !phaseId || turnIndex == null) {
+  playClip({ battleId, phaseId, turnIndex, lang = "zh", fallbackText = "", nextTurnIndex = null, onStart, onEnd } = {}) {
+    if (!this.enabled || !battleId || !phaseId || turnIndex == null) {
       onEnd?.();
       return false;
     }
@@ -156,8 +174,58 @@ export class VoiceNarrator {
     this.stop();
     const myToken = this.playToken;
     const safeLang = lang === "en" ? "en" : "zh";
-    const url = this.buildClipUrl(battleId, phaseId, turnIndex, safeLang);
     this.activeClipKey = `${safeLang}:${battleId}:${phaseId}:${turnIndex}`;
+
+    if (!PREGENERATED_AUDIO_BATTLES.has(battleId)) {
+      if (!this.synth || !fallbackText) {
+        this.activeClipKey = null;
+        onEnd?.();
+        return false;
+      }
+      try {
+        const utter = new SpeechSynthesisUtterance(fallbackText);
+        utter.lang = safeLang === "en" ? "en-US" : "zh-CN";
+        utter.rate = safeLang === "en" ? 0.98 : 1.02;
+        utter.pitch = 0.94;
+        this.usingSpeechSynth = true;
+        utter.onstart = () => {
+          if (myToken !== this.playToken) return;
+          this.speaking = true;
+          this.paused = false;
+          onStart?.();
+        };
+        utter.onend = () => {
+          if (myToken !== this.playToken) return;
+          this.speaking = false;
+          this.paused = false;
+          this.usingSpeechSynth = false;
+          this.activeClipKey = null;
+          onEnd?.();
+        };
+        utter.onerror = () => {
+          if (myToken !== this.playToken) return;
+          this.speaking = false;
+          this.paused = false;
+          this.usingSpeechSynth = false;
+          this.activeClipKey = null;
+          onEnd?.();
+        };
+        this.synth.speak(utter);
+        return true;
+      } catch (_) {
+        this.usingSpeechSynth = false;
+        this.activeClipKey = null;
+        onEnd?.();
+        return false;
+      }
+    }
+
+    if (!this.audio) {
+      this.activeClipKey = null;
+      onEnd?.();
+      return false;
+    }
+    const url = this.buildClipUrl(battleId, phaseId, turnIndex, safeLang);
 
     if (nextTurnIndex !== null && nextTurnIndex !== undefined) {
       this.preload(battleId, phaseId, nextTurnIndex, safeLang);

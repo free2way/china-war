@@ -2,11 +2,11 @@
 // 支持真实起伏地形与实时软阴影、实体 3D 森林与城池关隘、分时代不同军装 3D 立体小人方阵/骑兵/坦克、
 // 飘扬战旗、三维行军先锋、抛物线炮火/箭雨弹道、点击拾取选中与自由 360° 近景漫游
 
-import { Terrain3DEngine, getBattleEnvLabel, CIV5_TERRAIN_INFO } from "./terrain3d.js?v=35";
+import { Terrain3DEngine, getBattleEnvLabel, CIV5_TERRAIN_INFO } from "./terrain3d.js?v=36";
 import { t, getLang, MARKER_GLYPHS_EN } from "./i18n.js?v=27";
-import { VoiceNarrator } from "./voiceNarrator.js?v=3";
-import { getPhaseTurnScript } from "../data/turnScripts.js?v=2";
-import { makeEventId, getEventMeta, getDefaultPrecision, getPhaseSceneCount } from "../data/eventMeta.js?v=5";
+import { VoiceNarrator } from "./voiceNarrator.js?v=4";
+import { getPhaseTurnScript } from "../data/turnScripts.js?v=3";
+import { makeEventId, getEventMeta, getDefaultPrecision, getPhaseSceneCount } from "../data/eventMeta.js?v=26";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const PLATE_HEIGHT = 30;
@@ -232,11 +232,11 @@ function getLocKicker(kind) {
 function inferUnitKind(unit, battle) {
   if (unit.kind) return unit.kind;
   const text = `${unit._rawLabel || unit.label || ""} ${unit._rawSub || unit.sub || ""}`;
-  if (/军委|司令|大营|中军|师部|兵团部|许都|行营|指挥|总部|集团军群/.test(text)) return "command";
-  if (/伞|空降|滑翔|航空/.test(text)) return "airborne";
-  if (/舰|船|两栖|登陆/.test(text)) return "navy";
+  if (/军委|司令|大营|中军|师部|兵团部|许都|行营|指挥|总部|集团军群|大本营|中枢|柴桑|建康|都督/.test(text)) return "command";
+  if (/伞|空降|滑翔|航空|空运/.test(text)) return "airborne";
+  if (/舰|船|两栖|登陆|水军|舟师|水师|蒙冲/.test(text)) return "navy";
   if (/发石|霹雳|炮|高橹/.test(text)) return "artillery";
-  if (/骑|关羽|张辽|文丑|颜良|乌巢/.test(text)) return "cavalry";
+  if (/骑|关羽|张辽|文丑|颜良|乌巢|刘牢之/.test(text)) return "cavalry";
   if (/装甲|坦克|第30军|党卫军|美陆战|机械化/.test(text)) return "armor";
   if (battle?.id === "guandu-200" && unit.side === "red" && /徐晃/.test(text)) return "cavalry";
   return "infantry";
@@ -244,9 +244,9 @@ function inferUnitKind(unit, battle) {
 
 function inferBattleRouteKind(battle) {
   if (!battle) return "infantry";
-  if (battle.id === "guandu-200") return "cavalry";
-  if (battle.id === "normandy-1944") return "navy";
-  if (battle.id === "market-garden-1944" || battle.id === "sinai-1973") return "armor";
+  if (battle.id === "guandu-200" || battle.id === "feishui-383") return "cavalry";
+  if (battle.id === "normandy-1944" || battle.id === "chibi-208") return "navy";
+  if (battle.id === "market-garden-1944" || battle.id === "sinai-1973" || battle.id === "stalingrad-1942") return "armor";
   return "infantry";
 }
 
@@ -2264,11 +2264,13 @@ export class MapRenderer {
     const isAll = this.turnMode === "all";
     const turnIdx = isAll ? 0 : this.currentTurn;
     const nextIdx = !isAll && turnIdx + 1 < this.turns.length ? turnIdx + 1 : null;
+    const fallbackText = (!isAll && this.turns[turnIdx]?.text) || phase.intent || "";
     this.narrator.playClip({
       battleId: this.battle.id,
       phaseId: phase.id,
       turnIndex: turnIdx,
       lang,
+      fallbackText,
       nextTurnIndex: nextIdx,
       onStart: () => this.updateVoiceButton(true),
       onEnd: () => {
@@ -2833,7 +2835,10 @@ export class MapRenderer {
       "changjin-1950": [62, 74, 68, 84],
       "normandy-1944": [48, 62, 76, 90],
       "market-garden-1944": [72, 58, 40, 26],
-      "sinai-1973": [24, 52, 74, 92]
+      "sinai-1973": [24, 52, 74, 92],
+      "stalingrad-1942": [34, 72, 82, 96],
+      "feishui-383": [28, 56, 68, 95],
+      "chibi-208": [30, 52, 86, 94]
     };
     const curve = curves[this.battle.id];
     const targetPct = curve

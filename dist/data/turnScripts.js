@@ -1443,6 +1443,740 @@ export const TURN_SCRIPTS = {
         }
       }
     ]
+  },
+
+  /* =========================================================================
+   * 7. 斯大林格勒战役（1942.08—1943.02）
+   * ========================================================================= */
+  "stalingrad-1942": {
+    "volga-stand": [
+      {
+        actor: "blue",
+        focusUnits: ["ger-6", "ger-4pz"],
+        focusPlaces: ["斯大林格勒市中心", "拖拉机厂"],
+        redSubpaths: [],
+        enemyIndices: [0, 1, 2],
+        markerIndices: [],
+        sfx: "fire",
+        banner: {
+          zh: { kicker: "1942.08.23 · 兵临伏尔加", title: "千机毁城 · 铁十字压向大河", sub: "德第6集团军突抵伏尔加河岸，整座城市化为燃烧瓦砾" },
+          en: { kicker: "AUG 23, 1942 · AT THE VOLGA", title: "FIRESTORM OVER STALINGRAD", sub: "German 6th Army reaches the Volga as Luftwaffe bombing turns the city to jagged rubble" }
+        },
+        narration: {
+          zh: "1942年8月23日，保卢斯第6集团军先头装甲师突抵城北伏尔加河岸，德国第4航空队单日出动两千架次将全城炸成火海，却意外制造了阻滞坦克推进的钢筋水泥街垒。",
+          en: "On August 23, 1942, German 6th Army spearheads hit the Volga north of Stalingrad while two thousand Luftwaffe sorties turn the city into a firestorm—creating jagged rubble that chokes German armor."
+        }
+      },
+      {
+        actor: "red",
+        focusUnits: ["sov-13g", "sov-62", "sov-east"],
+        focusPlaces: ["马马耶夫岗", "红十月镇(东岸)", "斯大林格勒市中心"],
+        redSubpaths: [0],
+        enemyIndices: [1],
+        markerIndices: [0],
+        sfx: "clash",
+        banner: {
+          zh: { kicker: "1942.09.14 · 绝境强渡", title: "第十三近卫师血战马马耶夫岗", sub: "距中央渡口仅百米逆袭登岸，誓死夺回102.0制高点" },
+          en: { kicker: "SEP 14, 1942 · DESPERATE CROSSING", title: "13TH GUARDS RETAKE MAMAYEV KURGAN", sub: "Storming ashore under point-blank fire to save the Central Ferry and Hill 102.0" }
+        },
+        narration: {
+          zh: "德军逼近中央渡口仅数百米，崔可夫立誓“伏尔加河彼岸没有我们的土地”！罗季姆采夫第13近卫步兵师冒着弹雨强渡大河，当夜白刃冲上马马耶夫岗，稳住生死防线。",
+          en: "With Germans yards from the Central Ferry, Chuikov vows 'There is no land for us beyond the Volga!' Rodimtsev's 13th Guards Division crosses under fire and storms Mamayev Kurgan with bayonets."
+        }
+      },
+      {
+        actor: "clash",
+        focusUnits: ["sov-62", "ger-6"],
+        focusPlaces: ["拖拉机厂", "斯大林格勒市中心"],
+        redSubpaths: [1],
+        enemyIndices: [0],
+        markerIndices: [1],
+        sfx: "clash",
+        narration: {
+          zh: "十月决战进入拖拉机厂、街垒厂与红十月厂，崔可夫首创“贴身紧抱”战术，把战线贴近德军三十米内令其空炮失效，巴甫洛夫大楼与每座车间都沦为吞噬德军精锐的血肉磨坊。",
+          en: "Across the northern factory district, Chuikov's storm groups hug German lines within grenade range to neutralize dive-bombers, bleeding twenty Wehrmacht divisions white inside ruined workshops."
+        }
+      },
+      {
+        actor: "red",
+        focusUnits: ["sov-sw", "sov-don", "sov-stf", "axis-rom3", "axis-rom4"],
+        focusPlaces: ["塞拉菲莫维奇", "红军城"],
+        redSubpaths: [0, 1],
+        enemyIndices: [],
+        markerIndices: [0, 1],
+        sfx: "march",
+        narration: {
+          zh: "当保卢斯耗尽最后机动预备队争夺河岸百米滩头时，朱可夫与华西列夫斯基严令扣住战略预备队，在南北两翼罗马尼亚军当面隐蔽集结起一百一十万反攻铁拳。",
+          en: "While Paulus spends his last combat engineers on the riverbank, Zhukov and Vasilevsky quietly mass over one million Soviet troops and nine hundred tanks opposite the exposed Romanian flanks."
+        }
+      }
+    ],
+    "uranus-pincer": [
+      {
+        actor: "red",
+        focusUnits: ["sov-sw", "axis-rom3"],
+        focusPlaces: ["塞拉菲莫维奇", "克列茨卡亚"],
+        redSegment: [0, 0.45],
+        redSubpaths: [0, 1],
+        enemyIndices: [0],
+        markerIndices: [0],
+        sfx: "fire",
+        banner: {
+          zh: { kicker: "1942.11.19 · 天王星行动", title: "暴风雪万炮齐发 · 砸穿顿河北翼", sub: "瓦图京西南方面军坦克铁流一举冲垮罗马尼亚第3集团军" },
+          en: { kicker: "NOV 19, 1942 · OPERATION URANUS", title: "3,500 GUNS SHATTER THE DON FLANK", sub: "Vatutin's tank corps tear through Romanian 3rd Army in a blinding winter blizzard" }
+        },
+        narration: {
+          zh: "11月19日清晨漫天暴雪遮蔽了德军空军，苏军三千五百门大炮与喀秋莎震天轰鸣！瓦图京西南方面军自塞拉菲莫维奇桥头堡猛扑而出，一举砸穿罗马尼亚第3集团军防线。",
+          en: "At dawn on November 19 in blinding snow that grounds the Luftwaffe, 3,500 Soviet guns roar as Vatutin's Southwestern Front smashes through Romanian 3rd Army on the Don!"
+        }
+      },
+      {
+        actor: "red",
+        focusUnits: ["sov-stf", "axis-rom4"],
+        focusPlaces: ["红军城"],
+        redSubpaths: [2],
+        enemyIndices: [2],
+        markerIndices: [],
+        sfx: "march",
+        narration: {
+          zh: "次日南翼叶廖缅科斯大林格勒方面军在大雾中自红军城南侧雷霆出击，第4机械化军冲破罗马尼亚第4集团军草原防线，调头向西北卡拉奇方向高速席卷！",
+          en: "Twenty-four hours later, Yeremenko's Stalingrad Front strikes out of the southern steppe fog, piercing Romanian 4th Army and wheeling northwest toward Kalach!"
+        }
+      },
+      {
+        actor: "red",
+        focusUnits: ["sov-sw", "ger-6"],
+        focusPlaces: ["卡拉奇"],
+        redSubpaths: [0, 1],
+        enemyIndices: [1],
+        markerIndices: [1],
+        sfx: "clash",
+        narration: {
+          zh: "11月22日深夜，苏第26坦克军先遣支队大开车灯伪装成德军纵队，以奇袭手段完好夺取顿河唯一重型桥梁——卡拉奇大桥，一刀切断第6集团军生命大动脉！",
+          en: "On the night of November 22, a Soviet tank detachment drives brazenly with headlights on to capture the vital Kalach bridge over the Don intact—severing 6th Army's lifeline!"
+        }
+      },
+      {
+        actor: "red",
+        focusUnits: ["sov-sw", "sov-stf", "sov-62", "ger-6"],
+        focusPlaces: ["卡拉奇", "斯大林格勒市中心"],
+        redSubpaths: [0, 1, 2],
+        enemyIndices: [],
+        markerIndices: [0, 1],
+        sfx: "victory",
+        banner: {
+          zh: { kicker: "1942.11.23 · 双钳锁死", title: "卡拉奇胜利会师 · 二十九万德军入瓮", sub: "仅用五昼夜完成战略大合围，保卢斯第6集团军陷入冰原铁锅" },
+          en: { kicker: "NOV 23, 1942 · THE CAULDRON CLOSES", title: "PINCERS LINK UP AT KALACH", sub: "Five days seal 290,000 Axis troops of 6th Army inside the Stalingrad Kessel" }
+        },
+        narration: {
+          zh: "11月23日下午，绿色信号弹升上冰原天空，南北两路苏军坦克军在卡拉奇—苏维埃茨基拥抱会师！德国第6集团军二十二个师约二十九万人被严密锁入斯大林格勒大包围圈。",
+          en: "Green flares light the snowy sky on November 23 as northern and southern Soviet tank corps link up near Kalach—sealing 290,000 Axis troops of 22 divisions inside the cauldron!"
+        }
+      }
+    ],
+    "winter-storm": [
+      {
+        actor: "blue",
+        focusUnits: ["ger-hoth", "ger-6"],
+        focusPlaces: ["科捷利尼科沃", "梅什科瓦河"],
+        redSubpaths: [],
+        enemyIndices: [0],
+        markerIndices: [],
+        sfx: "march",
+        narration: {
+          zh: "希特勒严禁保卢斯弃城突围，曼施坦因遂命霍特第57装甲军自科捷利尼科沃发起“冬季风暴”解围攻势，德军坦克一路北冲进抵距包围圈仅四十八公里的梅什科瓦河。",
+          en: "With Hitler forbidding Paulus to abandon Stalingrad, Manstein launches Operation Winter Storm from Kotelnikovo—driving Hoth's panzers within 48 kilometers of the pocket at the Myshkova River."
+        }
+      },
+      {
+        actor: "clash",
+        focusUnits: ["sov-2g", "ger-hoth"],
+        focusPlaces: ["梅什科瓦河"],
+        redSegment: [0, 0.55],
+        redSubpaths: [0],
+        enemyIndices: [0],
+        markerIndices: [0],
+        sfx: "clash",
+        banner: {
+          zh: { kicker: "1942.12.19—23 · 铁壁阻援", title: "第二近卫集团军硬撼梅什科瓦河", sub: "马利诺夫斯基强行军赶到，粉碎德军距包围圈48公里处的最后冲锋" },
+          en: { kicker: "DEC 19–23, 1942 · STAND ON THE MYSHKOVA", title: "2ND GUARDS ARMY HALTS WINTER STORM", sub: "Malinovsky's Guardsmen stop Hoth's panzers 48 km short of the starving pocket" }
+        },
+        narration: {
+          zh: "危急关头，马利诺夫斯基第2近卫集团军顶着零下三十度严寒强行军赶抵梅什科瓦河，以反坦克火网正面硬顶并重创德第6装甲师；圈内保卢斯因缺油与死命令终未突围。",
+          en: "Forced-marching through minus-thirty-degree frost, Malinovsky's 2nd Guards Army slams the door shut on the Myshkova while fuel-starved Paulus dares not break out against Hitler's orders."
+        }
+      },
+      {
+        actor: "red",
+        focusUnits: ["sov-sw", "ger-luft"],
+        focusPlaces: ["皮托姆尼克", "塞拉菲莫维奇"],
+        redSubpaths: [1],
+        enemyIndices: [1],
+        markerIndices: [1],
+        sfx: "fire",
+        narration: {
+          zh: "与此同时，西南方面军在西翼发起“小土星行动”击溃意大利第8集团军，第24坦克军长途奔袭塔钦斯卡亚机场碾碎大批运输机，德军“空中桥梁”日均运量跌破百吨彻底破产。",
+          en: "Simultaneously, Operation Little Saturn shatters Italian 8th Army in the west and overruns Tatsinskaya airfield, crippling Göring's doomed airlift well below starvation levels."
+        }
+      },
+      {
+        actor: "red",
+        focusUnits: ["sov-2g", "sov-stf", "ger-hoth", "ger-6"],
+        focusPlaces: ["科捷利尼科沃", "斯大林格勒市中心"],
+        redSubpaths: [0, 1],
+        enemyIndices: [],
+        markerIndices: [0, 1],
+        sfx: "victory",
+        narration: {
+          zh: "12月24日起苏军全线反击收复科捷利尼科沃，将曼施坦因解围集团驱逐至二百五十公里之外，被围的第6集团军彻底沦为冰原孤岛。",
+          en: "Counterattacking across the snow, Soviet forces recapture Kotelnikovo and hurl Manstein over 200 kilometers west—leaving 6th Army utterly marooned to its fate."
+        }
+      }
+    ],
+    "operation-ring": [
+      {
+        actor: "red",
+        focusUnits: ["sov-don", "ger-6"],
+        focusPlaces: ["卡拉奇", "皮托姆尼克"],
+        redSegment: [0, 0.5],
+        redSubpaths: [0, 1],
+        enemyIndices: [0],
+        markerIndices: [],
+        sfx: "fire",
+        narration: {
+          zh: "1943年1月10日，在保卢斯拒绝投降通牒后，罗科索夫斯基顿河方面军集中七千门火炮展开“指环行动”，毁灭性弹幕由西向东撕碎饥寒交迫的德军防线。",
+          en: "On January 10, 1943, after Paulus rejects honorable surrender terms, Rokossovsky's Don Front unleashes seven thousand guns to crush the frozen pocket from west to east."
+        }
+      },
+      {
+        actor: "red",
+        focusUnits: ["sov-don", "ger-6"],
+        focusPlaces: ["皮托姆尼克", "古姆拉克"],
+        redSubpaths: [0, 1],
+        enemyIndices: [0],
+        markerIndices: [0],
+        sfx: "clash",
+        narration: {
+          zh: "1月16日皮托姆尼克机场失守，22日最后一座古姆拉克机场陷落，德军与外界最后的空中逃生通道被彻底斩断，十余万伤病冻馁残兵退缩至城市废墟。",
+          en: "Pitomnik falls on January 16 and Gumrak airstrip on January 22, severing 6th Army's last aerial link as starving remnants stumble back into the city ruins."
+        }
+      },
+      {
+        actor: "red",
+        focusUnits: ["sov-don", "sov-62", "ger-north"],
+        focusPlaces: ["马马耶夫岗", "拖拉机厂"],
+        redSubpaths: [0, 1],
+        enemyIndices: [],
+        markerIndices: [0],
+        sfx: "clash",
+        narration: {
+          zh: "1月26日，自西突进的第21集团军坦克与坚守河岸五个月的崔可夫第62集团军在马马耶夫岗山顶历史性会师，将残存德军一刀切为南北两个口袋！",
+          en: "On January 26, advancing Soviet tanks link up atop Mamayev Kurgan with Chuikov's heroic 62nd Army, slicing the German remnants into isolated northern and southern pockets!"
+        }
+      },
+      {
+        actor: "red",
+        focusUnits: ["sov-64", "sov-62", "sov-don", "ger-6"],
+        focusPlaces: ["斯大林格勒市中心", "拖拉机厂"],
+        redSubpaths: [0, 1],
+        enemyIndices: [],
+        markerIndices: [1],
+        sfx: "victory",
+        banner: {
+          zh: { kicker: "1943.01.31—02.02 · 历史大转折", title: "保卢斯元帅投降 · 伏尔加河重归宁静", sub: "全歼轴心军22个师俘敌9.1万，第二次世界大战战略主动权彻底易手" },
+          en: { kicker: "JAN 31 – FEB 2, 1943 · TURNING OF THE TIDE", title: "PAULUS SURRENDERS · VICTORY ON THE VOLGA", sub: "22 Axis divisions destroyed and 91,000 captured—turning the tide of World War II" }
+        },
+        narration: {
+          zh: "1月31日，刚晋升陆军元帅仅一天的保卢斯在市中心百货大楼地下室向苏军投降；2月2日北工厂残敌放下武器，九万一千名官兵被俘，第二次世界大战迎来根本性转折！",
+          en: "Promoted to Field Marshal just a day earlier, Paulus surrenders in the Univermag basement on January 31; on February 2 the last guns fall silent, marking the decisive turning point of World War II!"
+        }
+      }
+    ]
+  },
+
+  /* =========================================================================
+   * 8. 淝水之战（公元383年 · 东晋太元八年）
+   * ========================================================================= */
+  "feishui-383": {
+    "qin-south-march": [
+      {
+        actor: "blue",
+        focusUnits: ["qin-fujian", "qin-furong", "qin-murong"],
+        focusPlaces: ["项城", "寿阳", "郧城"],
+        redSubpaths: [],
+        enemyIndices: [0, 1],
+        markerIndices: [0],
+        sfx: "march",
+        banner: {
+          zh: { kicker: "太元八年秋 · 投鞭断流", title: "前秦倾国南侵 · 二十五万先克寿阳", sub: "苻坚号称百万大军绵延千里，阳平公苻融攻陷淮南重镇寿阳" },
+          en: { kicker: "AUTUMN 383 AD · INVASION FROM THE NORTH", title: "FU JIAN MARCHES · SHOUYANG FALLS", sub: "Boasting of damming the Yangtze with whips, Former Qin's 250,000 vanguard seizes Shouyang" }
+        },
+        narration: {
+          zh: "公元383年秋，前秦天王苻坚狂言“投鞭于江，足断其流”，征发八十余万大军南下。阳平公苻融率二十五万先锋攻陷重镇寿阳，慕容垂拔郧城，江淮震动。",
+          en: "In autumn 383 AD, Former Qin ruler Fu Jian boasts his horsemen's whips could dam the Yangtze, sending Fu Rong's 250,000 vanguard ahead to capture strategic Shouyang."
+        }
+      },
+      {
+        actor: "blue",
+        focusUnits: ["qin-liang", "jin-hubin"],
+        focusPlaces: ["洛涧", "硖石"],
+        redSubpaths: [],
+        enemyIndices: [2],
+        markerIndices: [],
+        sfx: "clash",
+        narration: {
+          zh: "秦将梁成率五万重兵东进屯据洛涧、横栅淮水，将东晋水军将领胡彬五千孤军死死困在硖石城中，粮草将尽，前线告急羽书飞驰建康。",
+          en: "Qin general Liang Cheng advances east with 50,000 troops to barricade Luojian across the Huai River, trapping Jin admiral Hu Bin's starving garrison at Xiashi."
+        }
+      },
+      {
+        actor: "red",
+        focusUnits: ["jin-capital", "jin-main", "jin-laozhi"],
+        focusPlaces: ["建康", "广陵"],
+        redSubpaths: [0, 1],
+        enemyIndices: [],
+        markerIndices: [1],
+        sfx: "march",
+        narration: {
+          zh: "建康朝野惊骇，宰相谢安却从容与谢玄围棋赌墅，力排众议命谢石、谢玄统率在广陵京口练就的八万百战“北府兵”水陆兼程，逆流迎战强秦！",
+          en: "Amid court panic in Jiankang, Chancellor Xie An calmly finishes a game of Go and dispatches Xie Shi and Xie Xuan with eighty thousand elite Beifu veterans to meet the invasion."
+        }
+      },
+      {
+        actor: "red",
+        focusUnits: ["jin-main", "qin-furong"],
+        focusPlaces: ["寿阳", "洛涧"],
+        redSubpaths: [0],
+        enemyIndices: [],
+        markerIndices: [0, 1],
+        sfx: "march",
+        narration: {
+          zh: "被俘在秦的原晋臣朱序奉命赴晋营劝降，却暗中向谢石吐露关键军情：秦军百万尚未集结，唯有趁早痛击其前锋夺其锐气，方能以少破众！",
+          en: "Sent by Fu Jian as envoy, loyalist Zhu Xu secretly warns Jin commanders: strike and shatter Qin's vanguard immediately before Fu Jian's sprawling rear columns can converge!"
+        }
+      }
+    ],
+    "luojian-night-raid": [
+      {
+        actor: "red",
+        focusUnits: ["jin-main", "qin-liang", "jin-hubin"],
+        focusPlaces: ["洛涧", "硖石"],
+        redSubpaths: [],
+        enemyIndices: [],
+        markerIndices: [],
+        sfx: "march",
+        narration: {
+          zh: "东晋大军进至距洛涧二十五里处暂顿，胡彬求救信被截，苻融大喜以为晋军兵少欲逃；谢玄却深知战机稍纵即逝，决意先拿洛涧梁成五万孤立前哨开刀。",
+          en: "Halted 25 li east of Luojian, Xie Xuan refuses passive delay—deciding to annihilate Liang Cheng's exposed 50,000-man barrier in one daring night stroke."
+        }
+      },
+      {
+        actor: "red",
+        focusUnits: ["jin-laozhi", "qin-liang"],
+        focusPlaces: ["洛涧"],
+        redSegment: [0, 0.45],
+        redSubpaths: [0],
+        enemyIndices: [],
+        markerIndices: [],
+        sfx: "march",
+        narration: {
+          zh: "十一月寒夜，北府第一骁将刘牢之奉命率领五千百战精卒衔枚疾走，直扑洛涧！直至距涧仅十里处，梁成方才惊觉，仓促在洛涧西岸列阵迎敌。",
+          en: "Under cover of a freezing November night, vanguard general Liu Laozhi leads 5,000 elite Beifu shock troops in a silent forced march straight upon Luojian!"
+        }
+      },
+      {
+        actor: "clash",
+        focusUnits: ["jin-laozhi", "qin-liang"],
+        focusPlaces: ["洛涧"],
+        redSubpaths: [0],
+        enemyIndices: [0],
+        markerIndices: [0],
+        sfx: "fire",
+        banner: {
+          zh: { kicker: "太元八年十一月 · 初战夺气", title: "洛涧夜袭 · 五千北府破五万", sub: "刘牢之强渡洛水斩大将梁成，秦军争赴淮水溺毙万五千人" },
+          en: { kicker: "NOV 383 AD · FIRST BLOOD AT LUOJIAN", title: "5,000 BEIFU ELITE CRUSH 50,000", sub: "Liu Laozhi storms across Luo Stream and slays Liang Cheng, drowning 15,000 Qin troops" }
+        },
+        narration: {
+          zh: "刘牢之身先士卒强渡洛水正面猛冲，同时分遣精骑绕后截断渡津归路！北府兵以一当十临阵斩杀梁成等十员大将，五万秦军溃乱争赴淮水，死者一万五千余人！",
+          en: "Plunging across the icy stream while detaching horsemen to cut the retreat ford, Liu Laozhi slays Liang Cheng and nine generals—sending 15,000 panicking Qin soldiers to drown in the Huai!"
+        }
+      },
+      {
+        actor: "red",
+        focusUnits: ["jin-main", "jin-hubin", "qin-furong"],
+        focusPlaces: ["硖石", "八公山", "寿阳"],
+        redSubpaths: [0, 1],
+        enemyIndices: [],
+        markerIndices: [0],
+        sfx: "march",
+        narration: {
+          zh: "洛涧大捷尽收秦军攻城器械与粮草，硖石之围立解！谢石、谢玄率八万北府大军乘胜水陆并进，旌旗蔽空直抵淝水东岸，与寿阳秦军隔水对峙。",
+          en: "Seizing vast stores and relieving Xiashi, Xie Shi and Xie Xuan march triumphantly by land and river right up to the east bank of the Fei River opposite Shouyang."
+        }
+      }
+    ],
+    "bagong-psywar": [
+      {
+        actor: "blue",
+        focusUnits: ["qin-fujian", "qin-furong"],
+        focusPlaces: ["项城", "寿阳"],
+        redSubpaths: [],
+        enemyIndices: [0],
+        markerIndices: [],
+        sfx: "march",
+        narration: {
+          zh: "苻坚生怕晋军闻风逃走，竟将六十万步卒主力丢在项城，仅带轻骑八千昼夜兼程赶入寿阳城，却迎头接到梁成五万前哨在洛涧全军覆没的噩耗。",
+          en: "Leaving his 600,000 main levies far behind at Xiangcheng, Fu Jian gallops ahead with 8,000 cavalry into Shouyang—only to be stunned by news of the Luojian disaster."
+        }
+      },
+      {
+        actor: "red",
+        focusUnits: ["jin-bagong", "jin-main", "qin-fujian"],
+        focusPlaces: ["寿阳", "八公山"],
+        redSubpaths: [1],
+        enemyIndices: [],
+        markerIndices: [0],
+        sfx: "turning",
+        banner: {
+          zh: { kicker: "寿阳登城 · 心理逆转", title: "八公山上 · 草木皆兵", sub: "苻坚望见北府军部伍严整、山林摇曳皆类人形，怃然失色" },
+          en: { kicker: "ATOP SHOUYANG WALL · PSYWAR", title: "EVERY BUSH ON MT. BAGONG A SOLDIER", sub: "Seeing Jin's gleaming ranks, Fu Jian mistakes swaying mountain woods for endless troops" }
+        },
+        narration: {
+          zh: "苻坚与苻融登上寿阳城楼东望，只见淝水对岸晋军阵容严整、精锐逼人，北望八公山上草木摇动，竟皆以为漫山遍野尽是晋兵，不禁失色叹道：“此亦劲敌，何谓弱也！”",
+          en: "Climbing Shouyang's ramparts, Fu Jian gazes at Jin's razor-sharp formations and mistakes the wind-blown trees on Mount Bagong for countless warriors—turning pale with dread!"
+        }
+      },
+      {
+        actor: "clash",
+        focusUnits: ["jin-main", "qin-front"],
+        focusPlaces: ["淝水渡口"],
+        redSubpaths: [0],
+        enemyIndices: [1],
+        markerIndices: [],
+        sfx: "clash",
+        narration: {
+          zh: "秦将张蚝紧贴淝水西岸列阵，晋军数次试渡受阻无法展开；若旷日持久待项城六十万秦军赶到，八万晋军仍将陷入重围，谢玄决定向苻坚心理弱点投下奇饵。",
+          en: "With Qin troops hugging the west bank to block any crossing, a prolonged stalemate favors Qin's approaching main host—so Xie Xuan crafts a psychological trap."
+        }
+      },
+      {
+        actor: "red",
+        focusUnits: ["jin-main", "qin-fujian", "qin-zhuxu"],
+        focusPlaces: ["淝水渡口", "寿阳"],
+        redSubpaths: [0, 1],
+        enemyIndices: [1],
+        markerIndices: [0, 1],
+        sfx: "march",
+        narration: {
+          zh: "谢玄遣使激将苻融：“请移阵少却，使诸军得渡水一决胜负！”秦诸将力劝据水拒敌，苻坚却贪心顿起，盘算待晋军半渡时以铁骑蹙杀，下令临水二十五万大军后退让渡！",
+          en: "Xie Xuan challenges Fu Rong to pull back slightly for an open fight. Overruling his generals, Fu Jian schemes to crush Jin mid-crossing—ordering his 250,000 conscripts to step back!"
+        }
+      }
+    ],
+    "feishui-rout": [
+      {
+        actor: "red",
+        focusUnits: ["qin-front", "qin-zhuxu"],
+        focusPlaces: ["淝水渡口", "寿阳"],
+        redSubpaths: [],
+        enemyIndices: [0],
+        markerIndices: [],
+        sfx: "clash",
+        narration: {
+          zh: "苻融挥旗令前锋稍退，然而各族强征士卒本无战心、号令不一，一退便阵脚大乱！潜伏秦阵后的朱序瞅准千载良机，纵马狂呼：“秦兵败矣！秦兵败矣！”",
+          en: "As Fu Rong signals a tactical step-back, reluctant multi-ethnic levies mistake the move for retreat—and Zhu Xu gallops behind Qin's lines shouting 'Qin's army is defeated!'"
+        }
+      },
+      {
+        actor: "red",
+        focusUnits: ["jin-main", "jin-shi", "qin-furong"],
+        focusPlaces: ["淝水渡口", "寿阳"],
+        redSegment: [0, 0.55],
+        redSubpaths: [0, 1],
+        enemyIndices: [0],
+        markerIndices: [0],
+        sfx: "fire",
+        banner: {
+          zh: { kicker: "太元八年十一月 · 淝水决战", title: "八千精骑抢渡 · 临阵斩杀苻融", sub: "后阵大呼秦败与前阵铁骑突击共振，二十五万秦军瞬间雪崩" },
+          en: { kicker: "NOV 383 AD · CHARGE ACROSS THE FEI", title: "8,000 CAVALRY SHATTER THE QIN HOST", sub: "Xie Xuan storms across mid-shift; Fu Rong falls as 250,000 troops stampede" }
+        },
+        narration: {
+          zh: "后阵闻声掉头狂奔！谢玄、谢琰、桓伊率八千北府精骑趁势疾渡淝水，如尖刀般捅入混乱秦阵；苻融驰骑欲拦阻溃兵，战马倒地被晋兵当场斩杀，主帅一死全军总崩！",
+          en: "Seizing the instant of chaos, Xie Xuan, Xie Yan, and Huan Yi thunder across the Fei with 8,000 horsemen! Trying to stem the tide, Fu Rong is thrown from his horse and slain!"
+        }
+      },
+      {
+        actor: "red",
+        focusUnits: ["jin-main", "qin-rout", "qin-fujian"],
+        focusPlaces: ["颍口", "项城"],
+        redSubpaths: [0],
+        enemyIndices: [0, 1],
+        markerIndices: [1],
+        sfx: "march",
+        narration: {
+          zh: "秦军自相践踏死者蔽野塞川，苻坚身中流矢单骑北逃；幸存溃兵昼夜奔命，沿途闻刮风与鹤鸣皆以为东晋王师追至，饥冻死者十之七八！",
+          en: "Corpses choke the Fei River while wounded Fu Jian flees north; starving survivors stampede day and night, panicking at every gust of wind and cry of cranes!"
+        }
+      },
+      {
+        actor: "red",
+        focusUnits: ["jin-capital", "jin-main", "qin-murong"],
+        focusPlaces: ["建康", "寿阳"],
+        redSubpaths: [0, 1],
+        enemyIndices: [],
+        markerIndices: [0, 1],
+        sfx: "victory",
+        banner: {
+          zh: { kicker: "太元八年冬 · 折屐定乾坤", title: "小儿辈遂已破贼 · 华夏衣冠存江东", sub: "东晋北伐收复青徐兖豫，前秦瓦解，南北历史走向由此改写" },
+          en: { kicker: "WINTER 383 AD · CIVILIZATION PRESERVED", title: "'THE LADS HAVE BEATEN THE FOE'", sub: "Former Qin splinters in the North while Southern China endures for centuries" }
+        },
+        narration: {
+          zh: "捷报传至建康，谢安对弈看毕神色淡然，仅道“小儿辈遂已破贼”，回内室过门槛时方因狂喜折断木屐齿！此战保住了江东华夏衣冠，前秦旋即分崩离析。",
+          en: "Reading the victory dispatch over his Go board, Xie An calmly remarks 'The lads have beaten the foe'—snapping his clog over the threshold in quiet joy as Southern civilization is saved!"
+        }
+      }
+    ]
+  },
+
+  /* =========================================================================
+   * 9. 赤壁之战（公元208年 · 东汉建安十三年）
+   * ========================================================================= */
+  "chibi-208": {
+    "changban-alliance": [
+      {
+        actor: "blue",
+        focusUnits: ["wei-caocao", "shu-rear", "shu-liubei"],
+        focusPlaces: ["襄阳", "当阳 · 长坂", "江陵"],
+        redSubpaths: [0],
+        enemyIndices: [0],
+        markerIndices: [0],
+        sfx: "clash",
+        banner: {
+          zh: { kicker: "建安十三年九月 · 饮马长江", title: "虎豹骑疾追长坂 · 刘备转趋夏口", sub: "曹军日夜行三百里夺取江陵，张飞据水断桥掩护主力脱险" },
+          en: { kicker: "SEP 208 AD · PURSUIT AT CHANGBAN", title: "5,000 CAVALRY SWEEP SOUTH TO JIANGLING", sub: "Zhang Fei holds Changban Bridge as Liu Bei escapes via Hanjin to Xiakou" }
+        },
+        narration: {
+          zh: "建安十三年秋刘琮降曹，曹操亲率五千虎豹精骑一日一夜疾驰三百里追及当阳长坂！张飞据水断桥、赵云护幼主突围，刘备转趋汉津会合关羽水军退守夏口，曹操遂占江陵。",
+          en: "In autumn 208 AD, Cao Cao leads 5,000 elite horsemen 300 li in a day and night to Changban! Zhang Fei holds the bridge and Zhao Yun rescues Liu Shan while Liu Bei regroups at Xiakou."
+        }
+      },
+      {
+        actor: "blue",
+        focusUnits: ["wei-caocao", "wei-fleet", "wu-sunquan"],
+        focusPlaces: ["江陵", "柴桑"],
+        redSubpaths: [],
+        enemyIndices: [0],
+        markerIndices: [],
+        sfx: "march",
+        narration: {
+          zh: "曹操收编荆州水师战舰，顺流东下前致书孙权恐吓：“今治水军八十万众，方与将军会猎于吴！”柴桑朝堂震恐，张昭等文臣纷劝孙权迎降。",
+          en: "Seizing Jiangling's naval arsenal, Cao Cao writes to Sun Quan boasting of 800,000 troops coming to 'hunt in Wu,' throwing Jiangdong's court counselors into alarm."
+        }
+      },
+      {
+        actor: "red",
+        focusUnits: ["shu-liubei", "wu-sunquan"],
+        focusPlaces: ["夏口", "柴桑"],
+        redSubpaths: [0],
+        enemyIndices: [],
+        markerIndices: [],
+        sfx: "march",
+        narration: {
+          zh: "鲁肃星夜赶赴当阳迎见刘备定下联吴大计，诸葛亮随即奉使亲赴柴桑面见孙权，一针见血指出曹军远来疲弊、北人不习水战、荆州新附未服三大软肋！",
+          en: "Lu Su rushes to forge a pact with Liu Bei, and Zhuge Liang sails to Chaisang—exposing Cao Cao's weary march, unfamiliarity with river war, and wavering Jingzhou levies."
+        }
+      },
+      {
+        actor: "red",
+        focusUnits: ["wu-sunquan", "wu-zhouyu", "shu-liubei"],
+        focusPlaces: ["柴桑", "樊口"],
+        redSubpaths: [0, 1],
+        enemyIndices: [],
+        markerIndices: [1],
+        sfx: "turning",
+        banner: {
+          zh: { kicker: "建安十三年十月 · 柴桑定盟", title: "拔剑斫案 · 孙刘五万水陆合兵", sub: "周瑜析破八十万虚数，率三万江东精锐水军溯江会师樊口" },
+          en: { kicker: "OCT 208 AD · ALLIANCE AT CHAISANG", title: "SUN QUAN SLICES HIS DESK IN RESOLVE", sub: "Zhou Yu leads 30,000 Wu Marines upstream to unite with Liu Bei at Fankou" }
+        },
+        narration: {
+          zh: "周瑜自鄱阳归来痛陈曹军实不过二十余万且已染疾疫，孙权拔剑砍断奏案：“敢复言迎操者，与此案同！”即命周瑜、程普领三万水军西上，于樊口与刘备胜利会师。",
+          en: "Backed by Zhou Yu's sharp strategic breakdown, Sun Quan slices his desk in two—dispatching 30,000 crack Marines under Zhou Yu and Cheng Pu to join Liu Bei at Fankou!"
+        }
+      }
+    ],
+    "chibi-skirmish": [
+      {
+        actor: "red",
+        focusUnits: ["wu-zhouyu", "shu-liubei", "wei-fleet"],
+        focusPlaces: ["樊口", "赤壁"],
+        redSegment: [0, 0.7],
+        redSubpaths: [0, 1],
+        enemyIndices: [0],
+        markerIndices: [],
+        sfx: "march",
+        narration: {
+          zh: "孙刘联军约五万人自樊口、夏口协同逆流西进，不等曹操在江陵稳住阵脚，主动将决战战场推向宽阔险峻的赤壁江面，废掉曹军北方铁骑优势。",
+          en: "Fifty thousand Sun–Liu allies row upstream from Fankou and Xiakou, intercepting Cao Cao on the wide Yangtze at Red Cliffs where northern cavalry cannot deploy."
+        }
+      },
+      {
+        actor: "clash",
+        focusUnits: ["wu-zhouyu", "wei-caocao", "wei-fleet"],
+        focusPlaces: ["赤壁", "乌林"],
+        redSubpaths: [0, 1],
+        enemyIndices: [0, 1],
+        markerIndices: [0],
+        sfx: "clash",
+        narration: {
+          zh: "两军在赤壁江面初一交锋，曹军北方士卒水土不服、血吸虫与伤寒疾疫蔓延，初战即被周瑜水师击退，被迫撤往长江北岸乌林扎营，联军遂据南岸赤壁相持。",
+          en: "Weakened by spreading winter epidemics and river sickness, Cao Cao's vanguard loses the opening clash at Red Cliffs and pulls back to Wulin on the northern shore."
+        }
+      },
+      {
+        actor: "blue",
+        focusUnits: ["wei-fleet", "wei-caocao"],
+        focusPlaces: ["乌林"],
+        redSubpaths: [],
+        enemyIndices: [1],
+        markerIndices: [1],
+        sfx: "turning",
+        narration: {
+          zh: "为减轻江风浪涌造成的眩晕呕吐，曹操下令将大批战舰用铁索大钉首尾锁连、铺设木板如履平地——虽稳住了军心，却将整支水师变成了无法散开的巨大木排！",
+          en: "To spare northern troops from violent wave sickness, Cao Cao chains his warships bow-to-stern with planks across—creating a steady deck, yet an immobile firetrap!"
+        }
+      },
+      {
+        actor: "red",
+        focusUnits: ["wu-huanggai", "wu-zhouyu", "wu-lusu"],
+        focusPlaces: ["赤壁", "乌林"],
+        redSubpaths: [0],
+        enemyIndices: [],
+        markerIndices: [0, 1],
+        sfx: "march",
+        narration: {
+          zh: "江东老将黄盖一眼看穿死穴：“操军方连船舰，首尾相接，可烧而走也！”周瑜拍案采纳，黄盖随即密遣信使向曹操投递诈降书，暗中将十艘蒙冲斗舰装满燥荻膏油。",
+          en: "Veteran general Huang Gai spots the fatal flaw: 'Their ships are linked bow to stern—they can be burned and routed!' Sending a feigned surrender letter, he packs ten warships with oil-soaked reeds."
+        }
+      }
+    ],
+    "fire-at-wulin": [
+      {
+        actor: "red",
+        focusUnits: ["wu-huanggai", "wei-caocao"],
+        focusPlaces: ["赤壁", "乌林"],
+        redSegment: [0, 0.45],
+        redSubpaths: [0],
+        enemyIndices: [],
+        markerIndices: [],
+        sfx: "march",
+        narration: {
+          zh: "决战寒夜，长江江面骤起罕见的强劲东南大风！黄盖率十艘裹着帷幕、插满旌旗的火船居中江扬帆疾驶，北岸曹军官兵信以为真，纷纷出营引颈指看“黄盖来降”。",
+          en: "On the decisive winter night, a fierce southeast gale rises over the Yangtze! Huang Gai hoists full sail on ten disguised fire ships while unsuspecting Cao troops crowd the shore cheering his 'defection.'"
+        }
+      },
+      {
+        actor: "red",
+        focusUnits: ["wu-huanggai", "wei-fleet"],
+        focusPlaces: ["乌林"],
+        redSubpaths: [0],
+        enemyIndices: [],
+        markerIndices: [0],
+        sfx: "fire",
+        banner: {
+          zh: { kicker: "建安十三年冬 · 烈火张天", title: "东南风急 · 十舰二里纵火焚江", sub: "火烈风猛船往如箭，曹军铁索连环船阵顷刻化作百里火海" },
+          en: { kicker: "WINTER 208 AD · INFERNO AT WULIN", title: "TEN FIRE SHIPS TORCH THE CHAINED FLEET", sub: "Driven like flaming arrows by the southeast gale, fire engulfs ships and shore camps alike" }
+        },
+        narration: {
+          zh: "距曹船仅二里余，黄盖令十舰同时点火！火烈风猛，船往如箭，径直撞入乌林连环船阵！曹船被铁索锁死无从解脱，瞬间烈焰冲天，狂风卷着大火一直烧上北岸乌林陆营！",
+          en: "Just two li out, all ten ships ignite at once! Driven by roaring wind, they slam like flaming arrows into the chained armada—locking hulls in towering flames that leap straight onto Wulin's shore camps!"
+        }
+      },
+      {
+        actor: "clash",
+        focusUnits: ["wu-zhouyu", "shu-liubei", "wei-caocao"],
+        focusPlaces: ["乌林", "赤壁"],
+        redSubpaths: [1, 2],
+        enemyIndices: [0],
+        markerIndices: [1],
+        sfx: "clash",
+        narration: {
+          zh: "烟炎张天映红云海，周瑜、程普与刘备亲率水陆精锐擂响战鼓乘势渡江抢滩！曹军在火海与浓烟中自相践踏，战船尽毁，人马烧溺死者不计其数。",
+          en: "Under skies glowing crimson, Zhou Yu and Liu Bei beat war drums and storm across the Yangtze! Caught between flames and river, Cao Cao's host suffers catastrophic losses by fire and drowning."
+        }
+      },
+      {
+        actor: "blue",
+        focusUnits: ["wei-caocao", "wu-zhouyu", "shu-liubei"],
+        focusPlaces: ["乌林", "华容道"],
+        redSubpaths: [0, 1, 2],
+        enemyIndices: [0],
+        markerIndices: [0, 1],
+        sfx: "victory",
+        narration: {
+          zh: "乌林水陆大营彻底崩溃，黄盖虽中流矢落水获救而奇功告成；曹操见水师灰飞烟灭大势已去，只得决断弃江登岸，向西踏上险恶泥泞的退逃之路。",
+          en: "With his river armada reduced to charred wreckage at Wulin, Cao Cao abandons the Yangtze and orders a desperate overland retreat west toward Jiangling."
+        }
+      }
+    ],
+    "huarong-pursuit": [
+      {
+        actor: "blue",
+        focusUnits: ["wei-caocao", "wei-huarong"],
+        focusPlaces: ["乌林", "华容道"],
+        redSubpaths: [],
+        enemyIndices: [0],
+        markerIndices: [0],
+        sfx: "march",
+        narration: {
+          zh: "曹操亲令焚毁残余船只以免资敌，率残军钻入云梦泽间的华容古道。寒冬狂风大作、沼泽泥泞难行，曹操命羸弱士卒背负芦苇枯草填泥铺路，骑兵踏过，陷泥死者甚众。",
+          en: "Burning his remaining hulls, Cao Cao plunges into the marshy Huarong Trail across Yunmeng wetlands—ordering exhausted footmen to lay grass bundles over deep mud so cavalry can cross."
+        }
+      },
+      {
+        actor: "red",
+        focusUnits: ["wu-zhouyu", "shu-liubei", "shu-guanyu"],
+        focusPlaces: ["华容道", "江陵"],
+        redSegment: [0, 0.75],
+        redSubpaths: [0],
+        enemyIndices: [0],
+        markerIndices: [0],
+        sfx: "clash",
+        narration: {
+          zh: "周瑜、刘备水陆大军衔尾急追，关羽别部北上截断襄阳通道；刘备军在华容道后纵火追剿，曹操刚出泥淖险境不久，抚掌庆幸刘备放火稍晚一步！",
+          en: "Zhou Yu and Liu Bei pursue relentlessly by river and land while Guan Yu cuts northern roads; Liu Bei's vanguard kindles fires right on Cao Cao's heels through Huarong!"
+        }
+      },
+      {
+        actor: "clash",
+        focusUnits: ["wu-zhouyu", "wei-jiangling", "wei-caocao"],
+        focusPlaces: ["江陵", "襄阳"],
+        redSubpaths: [0],
+        enemyIndices: [0],
+        markerIndices: [],
+        sfx: "clash",
+        narration: {
+          zh: "联军一路追至南郡江陵城下，曹军饥饿疾疫交加，南征大军折损过半；曹操留下骁将曹仁、徐晃死守江陵，乐进守襄阳，自领残兵黯然北归许都。",
+          en: "Pursued all the way to Jiangling with over half his army lost to fire, famine, and plague, Cao Cao leaves Cao Ren to hold Nanjun and withdraws north to Xuchang."
+        }
+      },
+      {
+        actor: "red",
+        focusUnits: ["wu-zhouyu", "shu-liubei", "wu-sunquan"],
+        focusPlaces: ["江陵", "巴丘", "柴桑"],
+        redSubpaths: [0, 1],
+        enemyIndices: [],
+        markerIndices: [1],
+        sfx: "victory",
+        banner: {
+          zh: { kicker: "建安十四年 · 鼎足三分", title: "共分荆州 · 三国天下格局奠定", sub: "周瑜克江陵固江防，刘备收荆南四郡获基业，魏蜀吴三足鼎立成型" },
+          en: { kicker: "209 AD · DAWN OF THREE KINGDOMS", title: "JINGZHOU PARTITIONED · TRIPARTITE BALANCE", sub: "Wu secures Jiangling and Liu Bei gains southern Jingzhou—forging Wei, Shu, and Wu" }
+        },
+        narration: {
+          zh: "此后周瑜激战攻克江陵锁住长江中游，刘备南下收取武陵、长沙、桂阳、零陵四郡并借此西进益州——赤壁一把大火终结了速统之势，正式拉开魏、蜀、吴三分天下的恢弘时代！",
+          en: "Zhou Yu captures Jiangling and Liu Bei secures southern Jingzhou as his springboard into Sichuan—ending quick northern unification and inaugurating the epic Three Kingdoms era!"
+        }
+      }
+    ]
   }
 };
 

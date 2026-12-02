@@ -193,8 +193,8 @@ export const battleRegistry = [
     opponents: "苏联红军 VS 德军第6集团军",
     summary: "残酷巷战消耗德军锋芒，天王星行动两翼合围逆转二战东线战局。",
     seal: "斯",
-    accent: "#7b8f9e",
-    status: "planned",
+    accent: "#c43c2f",
+    status: "available",
     en: {
       name: "Battle of Stalingrad",
       periodLabel: "Aug 1942–Feb 1943",
@@ -204,7 +204,9 @@ export const battleRegistry = [
       opponents: "Soviet Red Army vs. German 6th Army",
       summary: "Brutal urban attrition set up Operation Uranus, a double envelopment that turned the tide of the Eastern Front.",
       seal: "SG"
-    }
+    },
+    loader: () => import("./stalingrad-1942.js?v=1"),
+    enLoader: () => import("./en/stalingrad-1942.js?v=1")
   },
   {
     id: "feishui-383",
@@ -221,7 +223,7 @@ export const battleRegistry = [
     summary: "前秦号称百万南下，东晋北府兵趁其后撤阵乱一击而溃之。",
     seal: "淝",
     accent: "#4c84a3",
-    status: "planned",
+    status: "available",
     en: {
       name: "Battle of Fei River",
       periodLabel: "383 AD",
@@ -231,7 +233,9 @@ export const battleRegistry = [
       opponents: "Eastern Jin Beifu Army vs. Former Qin",
       summary: "Heavily outnumbered Jin troops struck Former Qin mid-withdrawal across the Fei River, triggering a total rout.",
       seal: "FR"
-    }
+    },
+    loader: () => import("./feishui-383.js?v=1"),
+    enLoader: () => import("./en/feishui-383.js?v=1")
   },
   {
     id: "chibi-208",
@@ -248,7 +252,7 @@ export const battleRegistry = [
     summary: "孙刘联军以火攻大破曹军，奠定三分天下格局。",
     seal: "赤",
     accent: "#b8452e",
-    status: "planned",
+    status: "available",
     en: {
       name: "Battle of Red Cliffs",
       periodLabel: "208 AD",
@@ -258,7 +262,9 @@ export const battleRegistry = [
       opponents: "Sun–Liu Coalition vs. Cao Cao",
       summary: "Fire ships unleashed by the Sun–Liu alliance shattered Cao Cao's chained fleet, forging the Three Kingdoms balance.",
       seal: "RC"
-    }
+    },
+    loader: () => import("./chibi-208.js?v=1"),
+    enLoader: () => import("./en/chibi-208.js?v=1")
   }
 ];
 

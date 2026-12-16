@@ -1,6 +1,6 @@
-import { buildChishuiScenery, buildCompany } from "./chishuiGame.js";
+import { buildGameScenery, buildCompany } from "./gameScenery.js";
 // 零依赖 WebGL 纪录片级三维地形沙盘引擎（参考《沙盘上的战争》视觉风格）
-// 特性：高精树枝状山脉侵蚀地貌（176×144，四渡游戏风 276×226）、卫星浮雕光照与陡壁岩层、
+// 特性：高精树枝状山脉侵蚀地貌（176×144，游戏风 276×226）、卫星浮雕光照与陡壁岩层、
 // 盘山公路/河谷/冰湖/海岸真实雕刻、渐进生长的三维带箭头态势大箭头、
 // 贴地包围圈光环、以及三维战火火星与极寒飘雪粒子系统。
 
@@ -1354,7 +1354,7 @@ const TERRAIN_FS = `
     land = mix(land, uColorPeak, smoothstep(0.66, 0.94, h));
     land = mix(land, uColorRock, smoothstep(0.14, 0.44, slope) * 0.68);
 
-    float strataBand = 0.85 + 0.15 * sin(h * 135.0 + vWorldPos.x * 22.0);
+    float strataBand = .86 + .21 * brush(vWorldPos.xy*vec2(80.,38.) + h*17.);
     float cliffMask = smoothstep(0.13, 0.38, slope);
     if (abs(uBattleCode - 1.0) < 0.2) {
       vec2 uv = vWorldPos.xy;
@@ -1393,8 +1393,31 @@ const TERRAIN_FS = `
       }
     }
 
-    float microG = sin(vWorldPos.x * 110.0 + vWorldPos.y * 84.0) * cos(vWorldPos.y * 116.0 - vWorldPos.x * 74.0);
-    land += vec3(microG * 0.010);
+    bool winter = abs(uBattleCode-3.0)<.2 || abs(uBattleCode-7.0)<.2;
+    bool desert = abs(uBattleCode-6.0)<.2;
+    if (abs(uBattleCode-1.0)>.2) {
+      vec2 uv=vWorldPos.xy;
+      float grainDetail=.65*brush(uv*83.0)+.35*brush(uv*195.0);
+      if (winter) {
+        land=mix(land,vec3(.69,.78,.85),(.29+.29*grainDetail)*(1.0-cliffMask));
+      } else if (desert) {
+        float wind=sin(uv.x*142.0+uv.y*57.0+brush(uv*9.0)*9.0);
+        land*=.98+.055*wind;
+      } else {
+        vec2 farm=mat2(.91,.42,-.42,.91)*uv*vec2(16.0,26.0);
+        float field=grain(floor(farm));
+        vec2 edge=abs(fract(farm)-.5);
+        float hedge=smoothstep(.42,.50,max(edge.x,edge.y));
+        vec3 crop=mix(vec3(.32,.54,.24),vec3(.82,.71,.36),field)*(.99-.28*hedge);
+        float low=1.0-smoothstep(.02,.17,slope);
+        land=mix(land,crop,low*(.25+.48*brush(uv*4.0)));
+        if(abs(uBattleCode-4.0)<.2) {
+          float coast=1.0-smoothstep(.1,.26,h);
+          land=mix(land,vec3(.91,.79,.53),coast*smoothstep(.03,.24,water));
+        }
+      }
+      land*=.88+.24*grainDetail;
+    }
 
     if (uSnowLevel < 2.0) {
       float snow = smoothstep(uSnowLevel - 0.10, uSnowLevel + 0.14, h - slope * 0.42);
@@ -1437,44 +1460,23 @@ const TERRAIN_FS = `
     vec3 waterCol = mix(wShallow, wDeep, smoothstep(0.32, 0.94, water));
     float ripple = sin(vWorldPos.x * 36.0 + uTime * 1.6) * cos(vWorldPos.y * 32.0 - uTime * 1.2) * 0.042;
     float shoreline = smoothstep(0.10, 0.34, water) * (1.0 - smoothstep(0.34, 0.68, water));
-    float foamWave = 0.68 + 0.32 * sin(uTime * 2.4 + water * 20.0 + vWorldPos.x * 18.0);
-    if (water > 0.2) {
+    if (water > 0.2 && !(abs(uBattleCode-3.0)<.2 && vUv.y<.60)) {
       float rapids = smoothstep(0.46, 0.92, sin(vWorldPos.x * 48.0 - vWorldPos.y * 42.0 + uTime * 1.8) * cos(vWorldPos.y * 54.0 + uTime * 0.9));
       waterCol = mix(waterCol, vec3(0.94, 0.91, 0.87), rapids * 0.24);
     }
-    vec3 baseCol = mix(land, waterCol + ripple, smoothstep(0.14, 0.54, water));
-    baseCol += vec3(0.92, 0.88, 0.82) * foamWave * shoreline * 0.82;
-
-    float diff = max(dot(N, L), 0.0);
-    float fill = max(dot(N, normalize(vec3(-0.65, -0.45, 0.55))), 0.0) * 0.32;
-    float rim = pow(1.0 - max(dot(N, V), 0.0), 3.0) * (0.26 + 0.42 * h);
-    float ao = 0.54 + 0.46 * smoothstep(0.0, 0.50, h);
-    float crDiff = mix(diff, smoothstep(0.08, 0.84, diff), 0.42);
-    bool isWinterGame = abs(uBattleCode - 3.0) < 0.2 || abs(uBattleCode - 7.0) < 0.2;
-    vec3 crSun = isWinterGame ? vec3(1.14, 1.16, 1.22) : vec3(1.22, 1.11, 0.93);
-    vec3 crSky = isWinterGame ? vec3(0.56, 0.68, 0.82) : vec3(0.52, 0.62, 0.66);
-    vec3 lit = baseCol * (crSky * 0.42 + crSun * crDiff * 0.98 + crSky * fill) * ao;
-    lit += vec3(0.46, 0.44, 0.38) * rim * (1.0 - water * 0.45);
-
-    float mistScale = abs(uBattleCode - 6.0) < 0.2 ? 0.07 : 0.18;
-    float mistNoise = 0.5 + 0.5 * sin(vWorldPos.x * 4.2 + uTime * 0.24) * cos(vWorldPos.y * 3.6 - uTime * 0.18);
-    float valleyMist = (1.0 - smoothstep(0.08, 0.42, h)) * (1.0 - water * 0.75) * smoothstep(0.38, 0.88, mistNoise);
-    lit = mix(lit, vec3(0.88, 0.88, 0.85), valleyMist * mistScale);
-
-    vec3 H = normalize(L + V);
-    float spec = pow(max(dot(N, H), 0.0), 28.0);
-    lit += vec3(0.82, 0.92, 1.0) * spec * (water * 0.82 + 0.05);
-
-    if (abs(uBattleCode-1.0)<.2) {
-      float sun=clamp(length(vNormal),.56,1.0);
-      vec3 daylight=vec3(.38,.47,.54)+vec3(1.05,.92,.66)*diff*sun;
-      lit=land*daylight*(.9+.15*h)+vec3(.09,.10,.08)*rim;
-      if(water>.01){
-        float wave=brush(vWorldPos.xy*vec2(74.0,205.0)+vec2(.55,-2.5)*uTime);
-        vec3 flow=waterCol+vec3(.7,.90,.83)*smoothstep(.72,.96,wave)*.36+ripple;
-        lit=mix(lit,flow*(.76+.24*sun),smoothstep(.22,.44,water));
-        lit+=vec3(.32,.43,.38)*shoreline*(.25+.75*wave);
-      }
+    float diff = max(dot(N,L),0.0);
+    float rim = pow(1.0-clamp(dot(N,V),0.0,1.0),3.0)*(.26+.42*h);
+    float sun=clamp(length(vNormal),.56,1.0);
+    vec3 daylight=vec3(.38,.47,.54)+vec3(1.05,.92,.66)*diff*sun;
+    if(winter) daylight=vec3(.50,.56,.67)+vec3(.71,.74,.77)*diff*sun;
+    vec3 lit=land*daylight*(.9+.15*h)+vec3(.09,.10,.08)*rim;
+    if(water>.01){
+      bool frozen=abs(uBattleCode-3.0)<.2 && vUv.y<.60;
+      float wave=brush(vWorldPos.xy*vec2(74.0,205.0)+vec2(.55,-2.5)*uTime);
+      vec3 flow=waterCol+vec3(.7,.90,.83)*smoothstep(.72,.96,wave)*.36+ripple;
+      if(frozen) flow=mix(waterCol,vec3(.84,.93,.97),brush(vWorldPos.xy*35.0)*.62);
+      lit=mix(lit,flow*(.76+.24*sun),smoothstep(.22,.44,water));
+      lit+=vec3(.32,.43,.38)*shoreline*(.25+.75*(frozen?.35:wave));
     }
 
     if (uShowCombat > 0.5 && (uRedCount > 0 || uBlueCount > 0)) {
@@ -1494,7 +1496,7 @@ const TERRAIN_FS = `
       if (totalInf > 0.14) {
         float redDom = smoothstep(0.06, 0.55, redInf - blueInf) * smoothstep(0.14, 0.65, redInf);
         float blueDom = smoothstep(0.06, 0.55, blueInf - redInf) * smoothstep(0.14, 0.65, blueInf);
-        float tintStr = (abs(uBattleCode-1.0)<.2 ? .11 : .24) * (1.0 - water * 0.65);
+        float tintStr = .11 * (1.0 - water * 0.65);
         vec3 redCol = uAccentColor * 1.15;
         vec3 blueCol = uOpposingColor * 1.15;
         lit = mix(lit, mix(lit, redCol, 0.68), redDom * tintStr);
@@ -1908,11 +1910,11 @@ export class Terrain3DEngine {
   loadBattle(battle) {
     if (!this.ready) return;
     this.battleId = battle.id;
-    this.chishuiGame = battle.id === "chishui-1935" && this.renderStyle === "game";
-    this.profile = getTerrainProfile(battle.id, this.chishuiGame);
+    this.gameMode = this.renderStyle === "game";
+    this.profile = getTerrainProfile(battle.id, this.gameMode);
     // Keep indices within WebGL 1 UNSIGNED_SHORT.
-    this.gridX = this.chishuiGame ? 276 : GRID_X;
-    this.gridY = this.chishuiGame ? 226 : GRID_Y;
+    this.gridX = this.gameMode ? 276 : GRID_X;
+    this.gridY = this.gameMode ? 226 : GRID_Y;
     const { gridX: cols, gridY: rows } = this;
     const gl = this.gl;
 
@@ -1931,6 +1933,22 @@ export class Terrain3DEngine {
         this.waterGrid[i] = s.water || 0;
         this.roadGrid[i] = s.road || 0;
       }
+    }
+
+    if (this.gameMode && battle.id !== "chishui-1935") {
+      // 限于近岸的两遍平滑，不改动海岸线、道路掩码及高地。
+      let source=this.heightGrid;
+      for(let pass=0;pass<2;pass++) {
+        const next=source.slice();
+        for(let r=1;r<rows-1;r++) for(let c=1;c<cols-1;c++) {
+          const i=r*cols+c;
+          if(this.waterGrid[i]>.83) continue;
+          const near=Math.max(this.waterGrid[i],this.waterGrid[i-cols],this.waterGrid[i+cols],this.waterGrid[i-1],this.waterGrid[i+1]);
+          if(near>.005) next[i]=(source[i]*2+source[i-cols]+source[i+cols]+source[i-1]+source[i+1])/6;
+        }
+        source=next;
+      }
+      this.heightGrid=source;
     }
 
     // 顶点布局：pos(3) + normal(3) + meta(3: h, water, road) + uv(2) = 11 floats
@@ -1970,7 +1988,7 @@ export class Terrain3DEngine {
         verts[o + 2] = z;
         // 将朝向日光的遮蔽量编码在法线长度中，避免逐帧采样高度图。
         let sun = 1;
-        if (this.chishuiGame) {
+        if (this.gameMode) {
           for (let k=1; k<=32; k++) {
             const row = r-Math.round(k*.58);
             if (row<0 || c+k>=cols) break;
@@ -2210,7 +2228,7 @@ export class Terrain3DEngine {
     for (const spec of routeSpecs) {
       const pts = spec.points;
       if (!pts || pts.length < 2) continue;
-      const baseHalfW = (spec.width || 0.022) * (this.chishuiGame ? .76 : 1);
+      const baseHalfW = (spec.width || 0.022) * (this.gameMode ? .76 : 1);
       const hover = spec.hover || 0.022;
       const hasArrow = spec.arrow !== false;
 
@@ -2257,7 +2275,7 @@ export class Terrain3DEngine {
 
       // 在沿线邻域平滑高程。路线略高于山脊，不随每一块小岩石折断。
       const routeHeight = d => {
-        if (!this.chishuiGame) {
+        if (!this.gameMode) {
           const p = sampleAt(d);
           return this.sampleElevation(p.mx,p.my)+hover;
         }
@@ -2329,7 +2347,7 @@ export class Terrain3DEngine {
       this.ribbons.push({
         vbo,
         count: verts.length / 6,
-        color: this.chishuiGame ? (spec.side === "red" ? [1,.19,.075] : [.19,.65,1]) : hexToRgb(spec.color, [0.9, 0.3, 0.2]),
+        color: this.gameMode ? (spec.side === "red" ? [1,.19,.075] : [.19,.65,1]) : hexToRgb(spec.color, [0.9, 0.3, 0.2]),
         alpha: spec.alpha ?? 0.94,
         dashScale: spec.dashScale ?? 6.5,
         speed: spec.speed ?? 1.5,
@@ -2422,8 +2440,8 @@ export class Terrain3DEngine {
 
     this._pushBox = pushBox;
 
-    if (this.chishuiGame) {
-      buildChishuiScenery(this,locations,data,pushBox,hash2,valueNoise);
+    if (this.gameMode) {
+      buildGameScenery(this,locations,data,pushBox,hash2,valueNoise);
       if (!this.companies) {
         this.companies = {};
         for (const side of ["red","blue"]) {
@@ -2434,23 +2452,6 @@ export class Terrain3DEngine {
           this.companies[side] = {vbo,count:mesh.length/7};
         }
       }
-    } else if (this.renderStyle === "game") {
-      locations.forEach((loc) => {
-        if (loc.kind !== "capital" && loc.kind !== "fortress" && loc.kind !== "city") return;
-        const [wx, wy] = this.mapToWorldXY(loc.x, loc.y);
-        const wz = this.sampleElevation(loc.x, loc.y) - 0.008;
-        const isCap = loc.kind === "capital";
-        const isFort = loc.kind === "fortress";
-        const wallCol = [0.68, 0.64, 0.56];
-        const roofCol = isCap ? [0.84, 0.62, 0.24] : isFort ? [0.76, 0.30, 0.22] : [0.46, 0.52, 0.58];
-        const baseH = isCap ? 0.026 : 0.018;
-        const baseW = isCap ? 0.036 : isFort ? 0.028 : 0.022;
-        pushBox(wx, wy, wz, wz + baseH, baseW, baseW, wallCol);
-        const towerH = isCap ? 0.056 : isFort ? 0.044 : 0.032;
-        const towerW = baseW * 0.56;
-        pushBox(wx, wy, wz + baseH, wz + towerH, towerW, towerW, [0.80, 0.76, 0.68]);
-        pushPyramid(wx, wy, wz + towerH, wz + towerH + (isCap ? 0.028 : 0.020), towerW * 1.25, towerW * 1.25, roofCol);
-      });
     } else {
       const isEast =
         this.battleId === "chishui-1935" ||
@@ -2536,10 +2537,10 @@ export class Terrain3DEngine {
   }
 
   setFrontlineUnits(formations = [], theme = {}) {
-    this.accentColor = hexToRgb(theme.accentBright || theme.accent, [0.88, 0.30, 0.24]);
-    this.opposingColor = hexToRgb(theme.opposing, [0.46, 0.65, 0.78]);
+    this.accentColor = this.gameMode ? [.95,.28,.16] : hexToRgb(theme.accentBright || theme.accent, [0.88, 0.30, 0.24]);
+    this.opposingColor = this.gameMode ? [.21,.56,.92] : hexToRgb(theme.opposing, [0.46, 0.65, 0.78]);
     this.updateInfluence(formations);
-    if (this.chishuiGame) return;
+    if (this.gameMode) return;
 
     if (!this.ready || !this._pushBox) return;
     const gl = this.gl;
@@ -2688,7 +2689,7 @@ export class Terrain3DEngine {
     const bId = this.battleId || "";
     const isSnow = bId === "changjin-1950" || bId === "stalingrad-1942";
     const isDesert = bId === "sinai-1973";
-    const treeSamples = this.chishuiGame ? 0 : isDesert ? 260 : bId === "stalingrad-1942" ? 520 : bId === "chishui-1935" || bId === "chibi-208" ? 960 : 820;
+    const treeSamples = this.gameMode ? 0 : isDesert ? 260 : bId === "stalingrad-1942" ? 520 : bId === "chishui-1935" || bId === "chibi-208" ? 960 : 820;
     for (let i = 0; i < treeSamples; i++) {
       const mx = 34 + hash2(i, 11, seed) * (MAP_W - 68);
       const my = 34 + hash2(i, 17, seed) * (MAP_H - 68);
@@ -2718,6 +2719,8 @@ export class Terrain3DEngine {
         data.push(sx, sy, sp, 0);
       }
     }
+
+    this.ambientParticleCount = data.length/4;
 
     // 3. 战火/火攻节点上升火星
     markers.forEach((m, mIdx) => {
@@ -2806,7 +2809,7 @@ export class Terrain3DEngine {
   render(timeSec, { showEnemy = true, showCombat = true, companies = [], phaseElapsed = 10 } = {}) {
     if (!this.ready || !this.terrainBuf || !this.profile) return;
     const gl = this.gl;
-    if (this.chishuiGame) this.updateInfluence(companies);
+    if (this.gameMode) this.updateInfluence(companies);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.DEPTH_TEST);
@@ -2923,7 +2926,7 @@ export class Terrain3DEngine {
       };
       draw(this.fortBuf);
       if (showUnitFigures) draw(this.unitModelBuf);
-      if (this.chishuiGame) {
+      if (this.gameMode) {
         // 战棋略优先于路线和地景，保持棋子内部的深度测试。
         gl.depthRange(0,.989);
         for (const unit of companies) {
@@ -3011,7 +3014,8 @@ export class Terrain3DEngine {
     }
 
     // 4. 三维雪花与战火上升火星粒子
-    if (this.particleBuf && this.particleCount > 0 && (!this.chishuiGame || showCombat)) {
+    const particleCount = this.gameMode && !showCombat ? this.ambientParticleCount : this.particleCount;
+    if (this.particleBuf && particleCount > 0) {
       gl.useProgram(this.particleProg);
       gl.bindBuffer(gl.ARRAY_BUFFER, this.particleBuf);
       const seedLoc = gl.getAttribLocation(this.particleProg, "aSeed");
@@ -3025,7 +3029,7 @@ export class Terrain3DEngine {
       gl.uniform1f(gl.getUniformLocation(this.particleProg, "uPointScale"), this.dpr);
       gl.uniform1f(gl.getUniformLocation(this.particleProg, "uGameMode"), isGame);
       gl.uniform1f(gl.getUniformLocation(this.particleProg, "uSnowLevel"), this.profile.snowLevel);
-      gl.drawArrays(gl.POINTS, 0, this.particleCount);
+      gl.drawArrays(gl.POINTS, 0, particleCount);
     }
 
     gl.depthMask(true);

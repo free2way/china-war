@@ -3,7 +3,7 @@
 
 import { battleRegistry, loadBattle, loadBattleEnOverlay, getBattleEntry } from "./data/battles.js?v=36";
 import { normalizeBattle } from "./engine/schema.js?v=36";
-import { MapRenderer } from "./engine/mapRenderer.js?v=game1";
+import { MapRenderer } from "./engine/mapRenderer.js?v=game2";
 import { getLang, setLang, isEn, t, getLocalizedEntry, applyBattleOverlay } from "./engine/i18n.js?v=27";
 import { GUIDED_TOURS, resolveEventId } from "./data/eventMeta.js?v=26";
 

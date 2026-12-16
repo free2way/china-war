@@ -1,10 +1,11 @@
-import { placeCompanies } from "./chishuiGame.js";
-import { turnPath, positionAt, valleyCamera, comparePath } from "../data/chishuiMovement.js";
+import { placeCompanies } from "./gameScenery.js";
+import { campaignCamera, campaignPath, campaignCompare, sceneUnits } from "../data/campaignMovement.js";
+import { positionAt } from "../data/chishuiMovement.js";
 // 通用交互式战役沙盘渲染引擎（Three.js 全面战争/帝国时代 3D 战争游戏场景 + 2D 矢量平面双模）
 // 支持真实起伏地形与实时软阴影、实体 3D 森林与城池关隘、分时代不同军装 3D 立体小人方阵/骑兵/坦克、
 // 飘扬战旗、三维行军先锋、抛物线炮火/箭雨弹道、点击拾取选中与自由 360° 近景漫游
 
-import { Terrain3DEngine, getBattleEnvLabel, CIV5_TERRAIN_INFO } from "./terrain3d.js?v=game1";
+import { Terrain3DEngine, getBattleEnvLabel, CIV5_TERRAIN_INFO } from "./terrain3d.js?v=game2";
 import { t, getLang, MARKER_GLYPHS_EN } from "./i18n.js?v=27";
 import { VoiceNarrator } from "./voiceNarrator.js?v=4";
 import { getPhaseTurnScript } from "../data/turnScripts.js?v=3";
@@ -863,10 +864,9 @@ export class MapRenderer {
     }
     this.stageEl.classList.toggle("is-clouds-off", next === "civ5" && !this.terrain3d.showClouds);
     if (changed && rebuildFortresses && this.terrain3d.ready && this.battle) {
-      const chishui = this.battle.id === "chishui-1935";
-      if (chishui) this.terrain3d.loadBattle(this.battle);
+      this.terrain3d.loadBattle(this.battle);
       this.terrain3d.buildFortresses(this.battle.mapConfig?.locations || []);
-      if (chishui && this.turns.length) {
+      if (this.turns.length) {
         const all = this.turnMode === "all";
         const phase=this.battle.phases[this.currentPhase];
         const turn=all ? null : this.turns[this.currentTurn];
@@ -1666,7 +1666,7 @@ export class MapRenderer {
     if (!this.glLandmarksEl) return;
     this.glLandmarksEl.innerHTML = "";
     this.glLandmarks = [];
-    const isChishui = this.battle?.id === "chishui-1935";
+
     locations.forEach((loc, idx) => {
       const isCiv5Major =
         loc.kind === "capital" ||
@@ -1676,11 +1676,7 @@ export class MapRenderer {
         loc.kind === "bridge" ||
         loc.kind === "port" ||
         loc.kind === "beach";
-      const isGameMajor =
-        loc.kind === "capital" ||
-        loc.kind === "fortress" ||
-        loc.kind === "ford" ||
-        (isChishui && loc.kind === "city");
+      const isGameMajor = isCiv5Major || loc.kind === "dropzone";
       const stats = estimateCityStats(loc, idx);
       const el = document.createElement("button");
       el.type = "button";
@@ -1750,7 +1746,7 @@ export class MapRenderer {
         <span class="gl-unit-foot"></span>
       `;
       const showInfo = (event) => {
-        const unit = this.activeUnitMap.get(id);
+        const unit = this.glUnits.get(id)?.unit;
         if (!unit) return;
         const inCiv5 = this.mapStyle === "civ5";
         if (inCiv5 && event.type === "click" && this.terrain3d.ready) {
@@ -1781,7 +1777,9 @@ export class MapRenderer {
 
   syncGlUnits(phase, activeTurn = null, isAll = true) {
     if (!this.glUnitsEl || !phase) return;
-    const activeMap = new Map(phase.formations.map((u) => [u.id, u]));
+    const activeMap = this.terrain3d.gameMode
+      ? sceneUnits(this.battle,this.currentPhase,activeTurn)
+      : new Map(phase.formations.map((u) => [u.id, u]));
     const totalTurns = Math.max(1, this.turns.length);
     const stepFrac = isAll ? 1 : (this.currentTurn + 1) / totalTurns;
     const actor = isAll ? "all" : activeTurn?.actor || "all";
@@ -1789,6 +1787,7 @@ export class MapRenderer {
 
     this.glUnits.forEach((item, id) => {
       const unit = activeMap.get(id);
+      item.unit = unit;
       if (!unit) {
         item.active = false;
         item.el.style.opacity = "0";
@@ -1800,9 +1799,9 @@ export class MapRenderer {
       const isCommand = kind === "command";
       item.active = true;
       item.side = unit.side;
-      item.labelWidth = Math.min(60,18+unit.label.length*5.7);
+      item.labelWidth = Math.min(73,18+unit.label.length*5.7);
       item.leader = item.el.querySelector(".gl-unit-stem");
-      item.path = this.terrain3d.chishuiGame && !isAll ? turnPath(id,this.currentPhase,this.currentTurn) : null;
+      item.path = this.terrain3d.gameMode && !isAll ? campaignPath(this.battle.id,id,this.currentPhase,this.currentTurn) : null;
 
       const prev = this.prevPhaseCoords.get(id);
       if (!isAll && prev) {
@@ -1866,7 +1865,7 @@ export class MapRenderer {
       }
       item.el.querySelector(".gl-unit-label").textContent = unit.label;
       item.el.querySelector(".gl-unit-sub").textContent = unit.sub || "";
-      if (this.terrain3d.chishuiGame) {
+      if (this.terrain3d.gameMode && this.battle.id==="chishui-1935") {
         const lead=this.battle.phases[0].formations.find(f=>f.id===id);
         if (unit.side==="red" && id!=="red-command" && lead?.sub)
           item.el.querySelector(".gl-unit-sub").textContent=lead.sub;
@@ -2510,9 +2509,9 @@ export class MapRenderer {
 
   syncGlTurn(phase, phaseIndex, activeTurn, isAll, theme) {
     this.gameCompare = new Map();
-    if (this.terrain3d.chishuiGame) {
+    if (this.terrain3d.gameMode) {
       for (const pair of this.activeComparePairs) {
-        const path=comparePath(pair.id,phaseIndex,this.currentTurn,pair.forward);
+        const path=campaignCompare(this.battle.id,pair.id,phaseIndex,this.currentTurn,pair.forward);
         if (path) this.gameCompare.set(pair.id,path);
       }
     }
@@ -2755,10 +2754,13 @@ export class MapRenderer {
 
   // 纪录片式微幅跟随运镜：当事件配置了锁定对照镜头（同比例、同视角前后对照）时直接锁定，否则平滑聚焦
   focusCameraOnTurn(phase, activeTurn) {
-    if (this.terrain3d.chishuiGame && !this.guidedTour) {
-      this.cam = valleyCamera(this.currentPhase,this.currentTurn);
-      if (this.terrain3d.width < 700) this.cam.panY += 26;
-      return;
+    if (this.terrain3d.gameMode && !this.guidedTour) {
+      const shot = campaignCamera(this.battle.id,this.currentPhase,this.currentTurn);
+      if (shot) {
+        this.cam = shot;
+        if (this.terrain3d.width < 700) this.cam.panY += 26;
+        return;
+      }
     }
     if (activeTurn?.meta?.camera) {
       this.cam = { ...activeTurn.meta.camera };
@@ -3091,7 +3093,7 @@ export class MapRenderer {
         return;
       }
       const elapsed = Math.max(0, (now - this.glStartTime) / 1000);
-      const game = this.terrain3d.chishuiGame;
+      const game = this.terrain3d.gameMode;
       const panelBottom = game && this.castPanel && this.terrain3d.width < 700
         ? this.castPanel.getBoundingClientRect().bottom - this.stageEl.getBoundingClientRect().top
         : 0;
@@ -3159,7 +3161,7 @@ export class MapRenderer {
       const cityBoxes = [];
       for (const { el, loc } of this.glLandmarks) {
         const p = this.terrain3d.project(loc.x, loc.y, game ? .003 : inCiv5 ? .030 : .02);
-        const ford = game && loc.kind === "ford";
+        const ford = game && (loc.kind === "ford" || loc.kind === "bridge");
         const ox = ford ? (loc.labelX<0 ? -45 : 45) : 0;
         const oy = ford ? 15 : game ? 30 : 0;
         cityBoxes.push({el,p,ox,oy});

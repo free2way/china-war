@@ -1,5 +1,6 @@
+import { buildChishuiScenery, buildCompany } from "./chishuiGame.js";
 // 零依赖 WebGL 纪录片级三维地形沙盘引擎（参考《沙盘上的战争》视觉风格）
-// 特性：高精树枝状山脉侵蚀地貌（176×144 网格）、卫星浮雕光照与陡壁岩层、
+// 特性：高精树枝状山脉侵蚀地貌（176×144，四渡游戏风 276×226）、卫星浮雕光照与陡壁岩层、
 // 盘山公路/河谷/冰湖/海岸真实雕刻、渐进生长的三维带箭头态势大箭头、
 // 贴地包围圈光环、以及三维战火火星与极寒飘雪粒子系统。
 
@@ -199,12 +200,39 @@ export function getBattleEnvLabel(battleId, lang = "zh") {
   }
 }
 
-function getTerrainProfile(battleId) {
+// Catmull–Rom 细分保留所有原始渡口控制点。
+function smoothChannel(points) {
+  const river = [];
+  for (let i=0; i<points.length-1; i++) {
+    const a=points[Math.max(0,i-1)], b=points[i], c=points[i+1], d=points[Math.min(points.length-1,i+2)];
+    for (let j=0; j<5; j++) {
+      const t=j/5;
+      river.push(b.map((v,k) => v+.5*t*(c[k]-a[k]+t*(2*a[k]-5*v+4*c[k]-d[k]+t*(-a[k]+3*v-3*c[k]+d[k])))));
+    }
+  }
+  return [...river,points.at(-1)];
+}
+
+function getTerrainProfile(battleId, game = false) {
   switch (battleId) {
     case "chishui-1935":
+      const channel = [
+            [352, 72],
+            [334, 148],
+            [298, 224],
+            [282, 272],
+            [300, 292],
+            [295, 338],
+            [306, 361],
+            [348, 386],
+            [328, 436],
+            [278, 488],
+            [235, 538]
+          ];
+      const river = game ? smoothChannel(channel) : channel;
       return {
         seed: 1935,
-        heightScale: 0.46,
+        heightScale: game ? 0.325 : 0.46,
         contourStep: 14.0,
         snowLevel: 9.0,
         weather: "none",
@@ -249,20 +277,8 @@ function getTerrainProfile(battleId) {
           h += gauss(wumeng, 96) * 0.36;
 
           // 赤水河深切 S 形蜿蜒大峡谷（精准串联元厚—土城—太平渡—二郎滩—茅台五大渡口）
-          const dChishui = distToPolyline(x, y, [
-            [352, 72],
-            [334, 148],
-            [298, 224],
-            [282, 272],
-            [300, 292],
-            [295, 338],
-            [306, 361],
-            [348, 386],
-            [328, 436],
-            [278, 488],
-            [235, 538]
-          ]);
-          h *= 1 - gauss(dChishui, 38) * 0.85;
+          const dChishui = distToPolyline(x,y,river);
+          if (!game) h *= 1 - gauss(dChishui, 38) * 0.85;
 
           // 乌江深切峡谷（精准经过乌江渡口 424,592）
           const dWujiang = distToPolyline(x, y, [
@@ -273,7 +289,7 @@ function getTerrainProfile(battleId) {
             [690, 648],
             [810, 620]
           ]);
-          h *= 1 - gauss(dWujiang, 38) * 0.78;
+          if (!game) h *= 1 - gauss(dWujiang, 38) * 0.78;
 
           // 长江北缘
           const dYangtze = distToPolyline(x, y, [
@@ -282,7 +298,7 @@ function getTerrainProfile(battleId) {
             [560, 50],
             [820, 30]
           ]);
-          h *= 1 - gauss(dYangtze, 28) * 0.72;
+          if (!game) h *= 1 - gauss(dYangtze, 28) * 0.72;
 
           // 遵义、贵阳盆地微平缓台地
           h *= 1 - gauss(Math.hypot(x - 552, y - 410), 26) * 0.30;
@@ -303,6 +319,20 @@ function getTerrainProfile(battleId) {
             smoothstep(25, 9.5, dWujiang),
             smoothstep(17, 6.0, dYangtze)
           );
+          if (game) {
+            // 水面、滩地、河谷连续过渡，避免原来在 water=0.12 处截断高程。
+            const d = Math.min(dChishui, dWujiang - 1, dYangtze + 4);
+            const ridges = erodedMountain(nx*22, ny*18, 1941, 3);
+            h = h*.80 + ridges*.23 + .035*(fbm(x*.055,y*.055,88,2)-.5);
+            for (const [cx,cy] of [[552,410],[555,372],[570,535],[276,658]]) {
+              const weight = 1 - smoothstep(13,36,Math.hypot(x-cx,y-cy));
+              h += (.51-h)*weight;
+            }
+            const bench = .036 + .07*smoothstep(11,28,d);
+            const cut = smoothstep(15,100,d + 21*(ridges-.5)*smoothstep(20,54,d));
+            h = bench + (h-bench)*cut;
+            return {h: Math.min(.98,h), water, road: road*(1-water)};
+          }
           if (water > 0.12) h = Math.min(h, 0.032 + (1 - water) * 0.045);
           return { h: Math.max(0.02, Math.min(1.0, h)), water, road: road * (1 - water) };
         }
@@ -1072,6 +1102,18 @@ const TERRAIN_FS = `
     return mix(vec3(l), c, s);
   }
 
+  float grain(vec2 p) {
+    vec3 n=fract(p.xyx*vec3(.1031,.1030,.0973));
+    n+=dot(n,n.yzx+33.33);
+    return fract((n.x+n.y)*n.z);
+  }
+  float brush(vec2 p){
+    vec2 i=floor(p),f=fract(p);
+    f=f*f*(3.0-2.0*f);
+    return mix(mix(grain(i),grain(i+vec2(1,0)),f.x),
+               mix(grain(i+vec2(0,1)),grain(i+vec2(1,1)),f.x),f.y);
+  }
+
   // Pointy-top 精确六边形中心与边棱距离场：xy=所属六角格世界中心，z=边缘距离(0=中心..1=六边形边线)
   vec3 hexInfo(vec2 wp) {
     vec2 p = wp / 0.064;
@@ -1306,7 +1348,7 @@ const TERRAIN_FS = `
       return;
     }
 
-    // ================ 分支二：原版经典「游戏风 (Game Style)」完整保留 ================
+    // 游戏风
     vec3 land = mix(uColorLow, uColorMid, smoothstep(0.05, 0.34, h));
     land = mix(land, uColorHigh, smoothstep(0.34, 0.66, h));
     land = mix(land, uColorPeak, smoothstep(0.66, 0.94, h));
@@ -1315,15 +1357,17 @@ const TERRAIN_FS = `
     float strataBand = 0.85 + 0.15 * sin(h * 135.0 + vWorldPos.x * 22.0);
     float cliffMask = smoothstep(0.13, 0.38, slope);
     if (abs(uBattleCode - 1.0) < 0.2) {
-      vec3 crValley = vec3(0.13, 0.25, 0.12);
-      vec3 crMid    = vec3(0.24, 0.39, 0.17);
-      vec3 crHigh   = vec3(0.41, 0.47, 0.24);
-      vec3 crPeak   = vec3(0.58, 0.54, 0.44);
-      vec3 crCliff  = vec3(0.40, 0.36, 0.30);
-      land = mix(crValley, crMid, smoothstep(0.04, 0.34, h));
-      land = mix(land, crHigh, smoothstep(0.34, 0.68, h));
-      land = mix(land, crPeak, smoothstep(0.68, 0.95, h));
-      land = mix(land, crCliff * strataBand, cliffMask * 0.86);
+      vec2 uv = vWorldPos.xy;
+      float patchwork=brush(uv*16.0);
+      float textureDetail=brush(uv*90.0)*.62+brush(uv*231.0)*.38;
+      vec3 grass=mix(vec3(.15,.34,.23),vec3(.68,.65,.32),patchwork*.88+h*.18);
+      float fields=(1.0-smoothstep(.04,.19,slope))*(1.0-smoothstep(.27,.49,h))*smoothstep(.25,.55,patchwork);
+      float bund=smoothstep(.65,.94,fract(h*37.0+patchwork*.8));
+      grass=mix(grass,mix(vec3(.77,.65,.27),vec3(.44,.48,.19),bund),fields*.88);
+      vec3 stone=mix(vec3(.35,.29,.21),vec3(.85,.76,.53),textureDetail);
+      float rocky=smoothstep(.18,.58,slope+textureDetail*.15)+smoothstep(.67,.94,h)*.42;
+      land=mix(grass,stone,clamp(rocky,0.0,1.0))*(.84+.32*textureDetail);
+      land=mix(land,vec3(.82,.71,.46),smoothstep(.035,.22,water)*.84);
     } else if (abs(uBattleCode - 6.0) < 0.2) {
       float westOasis = (1.0 - smoothstep(0.39, 0.44, vUv.x)) * (1.0 - smoothstep(0.24, 0.45, h));
       vec3 duneLow  = mix(vec3(0.45, 0.35, 0.22), vec3(0.19, 0.33, 0.16), westOasis * 0.82);
@@ -1369,8 +1413,8 @@ const TERRAIN_FS = `
     vec3 wDeep = uColorWaterDeep;
     if (abs(uBattleCode - 1.0) < 0.2) {
       float isWujiangOrYangtze = max(smoothstep(0.72, 0.78, vUv.y) * smoothstep(0.32, 0.42, vUv.x), 1.0 - smoothstep(0.08, 0.14, vUv.y));
-      wShallow = mix(vec3(0.72, 0.39, 0.30), vec3(0.25, 0.47, 0.58), isWujiangOrYangtze);
-      wDeep    = mix(vec3(0.50, 0.23, 0.18), vec3(0.13, 0.28, 0.38), isWujiangOrYangtze);
+      wShallow = mix(vec3(.35,.82,.71),vec3(.43,.74,.77),isWujiangOrYangtze);
+      wDeep = mix(vec3(.07,.46,.47),vec3(.10,.36,.48),isWujiangOrYangtze);
     } else if (abs(uBattleCode - 2.0) < 0.2) {
       float isCanal = smoothstep(0.39, 0.46, vUv.y);
       wShallow = mix(vec3(0.72, 0.54, 0.28), vec3(0.25, 0.46, 0.54), isCanal);
@@ -1421,6 +1465,18 @@ const TERRAIN_FS = `
     float spec = pow(max(dot(N, H), 0.0), 28.0);
     lit += vec3(0.82, 0.92, 1.0) * spec * (water * 0.82 + 0.05);
 
+    if (abs(uBattleCode-1.0)<.2) {
+      float sun=clamp(length(vNormal),.56,1.0);
+      vec3 daylight=vec3(.38,.47,.54)+vec3(1.05,.92,.66)*diff*sun;
+      lit=land*daylight*(.9+.15*h)+vec3(.09,.10,.08)*rim;
+      if(water>.01){
+        float wave=brush(vWorldPos.xy*vec2(74.0,205.0)+vec2(.55,-2.5)*uTime);
+        vec3 flow=waterCol+vec3(.7,.90,.83)*smoothstep(.72,.96,wave)*.36+ripple;
+        lit=mix(lit,flow*(.76+.24*sun),smoothstep(.22,.44,water));
+        lit+=vec3(.32,.43,.38)*shoreline*(.25+.75*wave);
+      }
+    }
+
     if (uShowCombat > 0.5 && (uRedCount > 0 || uBlueCount > 0)) {
       float redInf = 0.0;
       float blueInf = 0.0;
@@ -1438,7 +1494,7 @@ const TERRAIN_FS = `
       if (totalInf > 0.14) {
         float redDom = smoothstep(0.06, 0.55, redInf - blueInf) * smoothstep(0.14, 0.65, redInf);
         float blueDom = smoothstep(0.06, 0.55, blueInf - redInf) * smoothstep(0.14, 0.65, blueInf);
-        float tintStr = 0.24 * (1.0 - water * 0.65);
+        float tintStr = (abs(uBattleCode-1.0)<.2 ? .11 : .24) * (1.0 - water * 0.65);
         vec3 redCol = uAccentColor * 1.15;
         vec3 blueCol = uOpposingColor * 1.15;
         lit = mix(lit, mix(lit, redCol, 0.68), redDom * tintStr);
@@ -1652,12 +1708,20 @@ const FORT_VS = `
   attribute vec3 aColor;
   attribute float aShade;
   uniform mat4 uMvp;
+  uniform vec3 uOffset;
+  uniform float uWind;
+  uniform float uSize;
   varying vec3 vColor;
   varying float vShade;
   void main() {
     vColor = aColor;
     vShade = aShade;
-    gl_Position = uMvp * vec4(aPos, 1.0);
+    vec3 p = aPos;
+    if (uSize > 0.0) {
+      if (p.z > .042) p.y += .14*p.x*sin(uWind-p.x*97.0);
+      p *= uSize;
+    }
+    gl_Position = uMvp * vec4(p+uOffset,1.0);
   }
 `;
 
@@ -1824,14 +1888,15 @@ export class Terrain3DEngine {
   }
 
   sampleElevation(x, y) {
+    const { gridX: cols, gridY: rows } = this;
     if (!this.heightGrid || !this.profile) return 0;
-    const gx = Math.max(0, Math.min(GRID_X - 1, (x / MAP_W) * (GRID_X - 1)));
-    const gy = Math.max(0, Math.min(GRID_Y - 1, (y / MAP_H) * (GRID_Y - 1)));
-    const ix = Math.min(GRID_X - 2, Math.floor(gx));
-    const iy = Math.min(GRID_Y - 2, Math.floor(gy));
+    const gx = Math.max(0, Math.min(cols - 1, (x / MAP_W) * (cols - 1)));
+    const gy = Math.max(0, Math.min(rows - 1, (y / MAP_H) * (rows - 1)));
+    const ix = Math.min(cols - 2, Math.floor(gx));
+    const iy = Math.min(rows - 2, Math.floor(gy));
     const fx = gx - ix;
     const fy = gy - iy;
-    const idx = (c, r) => r * GRID_X + c;
+    const idx = (c, r) => r * cols + c;
     const h00 = this.heightGrid[idx(ix, iy)];
     const h10 = this.heightGrid[idx(ix + 1, iy)];
     const h01 = this.heightGrid[idx(ix, iy + 1)];
@@ -1843,20 +1908,25 @@ export class Terrain3DEngine {
   loadBattle(battle) {
     if (!this.ready) return;
     this.battleId = battle.id;
-    this.profile = getTerrainProfile(battle.id);
+    this.chishuiGame = battle.id === "chishui-1935" && this.renderStyle === "game";
+    this.profile = getTerrainProfile(battle.id, this.chishuiGame);
+    // Keep indices within WebGL 1 UNSIGNED_SHORT.
+    this.gridX = this.chishuiGame ? 276 : GRID_X;
+    this.gridY = this.chishuiGame ? 226 : GRID_Y;
+    const { gridX: cols, gridY: rows } = this;
     const gl = this.gl;
 
-    const count = GRID_X * GRID_Y;
+    const count = cols * rows;
     this.heightGrid = new Float32Array(count);
     this.waterGrid = new Float32Array(count);
     this.roadGrid = new Float32Array(count);
 
-    for (let r = 0; r < GRID_Y; r++) {
-      const y = (r / (GRID_Y - 1)) * MAP_H;
-      for (let c = 0; c < GRID_X; c++) {
-        const x = (c / (GRID_X - 1)) * MAP_W;
+    for (let r = 0; r < rows; r++) {
+      const y = (r / (rows - 1)) * MAP_H;
+      for (let c = 0; c < cols; c++) {
+        const x = (c / (cols - 1)) * MAP_W;
         const s = this.profile.sample(x, y);
-        const i = r * GRID_X + c;
+        const i = r * cols + c;
         this.heightGrid[i] = s.h;
         this.waterGrid[i] = s.water || 0;
         this.roadGrid[i] = s.road || 0;
@@ -1865,24 +1935,24 @@ export class Terrain3DEngine {
 
     // 顶点布局：pos(3) + normal(3) + meta(3: h, water, road) + uv(2) = 11 floats
     const verts = new Float32Array(count * 11);
-    const dxW = WORLD_W / (GRID_X - 1);
-    const dyW = WORLD_H / (GRID_Y - 1);
+    const dxW = WORLD_W / (cols - 1);
+    const dyW = WORLD_H / (rows - 1);
     const hs = this.profile.heightScale;
 
-    for (let r = 0; r < GRID_Y; r++) {
-      const v = r / (GRID_Y - 1);
+    for (let r = 0; r < rows; r++) {
+      const v = r / (rows - 1);
       const wy = -(v - 0.5) * WORLD_H;
-      for (let c = 0; c < GRID_X; c++) {
-        const u = c / (GRID_X - 1);
+      for (let c = 0; c < cols; c++) {
+        const u = c / (cols - 1);
         const wx = (u - 0.5) * WORLD_W;
-        const i = r * GRID_X + c;
+        const i = r * cols + c;
         const h = this.heightGrid[i];
         const z = h * hs;
 
-        const hL = this.heightGrid[r * GRID_X + Math.max(0, c - 1)] * hs;
-        const hR = this.heightGrid[r * GRID_X + Math.min(GRID_X - 1, c + 1)] * hs;
-        const hU = this.heightGrid[Math.max(0, r - 1) * GRID_X + c] * hs;
-        const hD = this.heightGrid[Math.min(GRID_Y - 1, r + 1) * GRID_X + c] * hs;
+        const hL = this.heightGrid[r * cols + Math.max(0, c - 1)] * hs;
+        const hR = this.heightGrid[r * cols + Math.min(cols - 1, c + 1)] * hs;
+        const hU = this.heightGrid[Math.max(0, r - 1) * cols + c] * hs;
+        const hD = this.heightGrid[Math.min(rows - 1, r + 1) * cols + c] * hs;
 
         const dzdx = (hR - hL) / (2 * dxW);
         const dzdy = (hU - hD) / (2 * dyW);
@@ -1898,9 +1968,19 @@ export class Terrain3DEngine {
         verts[o] = wx;
         verts[o + 1] = wy;
         verts[o + 2] = z;
-        verts[o + 3] = nx;
-        verts[o + 4] = ny;
-        verts[o + 5] = nz;
+        // 将朝向日光的遮蔽量编码在法线长度中，避免逐帧采样高度图。
+        let sun = 1;
+        if (this.chishuiGame) {
+          for (let k=1; k<=32; k++) {
+            const row = r-Math.round(k*.58);
+            if (row<0 || c+k>=cols) break;
+            const rise = this.heightGrid[row*cols+c+k]*hs-z;
+            sun = Math.min(sun,1-.42*smoothstep(.72,1.52,rise/(k*dxW)));
+          }
+        }
+        verts[o + 3] = nx*sun;
+        verts[o + 4] = ny*sun;
+        verts[o + 5] = nz*sun;
         verts[o + 6] = h;
         verts[o + 7] = this.waterGrid[i];
         verts[o + 8] = this.roadGrid[i];
@@ -1909,13 +1989,13 @@ export class Terrain3DEngine {
       }
     }
 
-    const indices = new Uint16Array((GRID_X - 1) * (GRID_Y - 1) * 6);
+    const indices = new Uint16Array((cols - 1) * (rows - 1) * 6);
     let ptr = 0;
-    for (let r = 0; r < GRID_Y - 1; r++) {
-      for (let c = 0; c < GRID_X - 1; c++) {
-        const a = r * GRID_X + c;
+    for (let r = 0; r < rows - 1; r++) {
+      for (let c = 0; c < cols - 1; c++) {
+        const a = r * cols + c;
         const b = a + 1;
-        const d = a + GRID_X;
+        const d = a + cols;
         const e = d + 1;
         indices[ptr++] = a;
         indices[ptr++] = d;
@@ -2082,6 +2162,7 @@ export class Terrain3DEngine {
   }
 
   buildSkirt(hs) {
+    const { gridX: cols, gridY: rows } = this;
     const gl = this.gl;
     const data = [];
     const pushQuad = (x1, y1, z1, x2, y2, z2, shade) => {
@@ -2094,22 +2175,22 @@ export class Terrain3DEngine {
         x2, y2, BASE_Z, shade
       );
     };
-    const wx = (c) => (c / (GRID_X - 1) - 0.5) * WORLD_W;
-    const wy = (r) => -(r / (GRID_Y - 1) - 0.5) * WORLD_H;
+    const wx = (c) => (c / (cols - 1) - 0.5) * WORLD_W;
+    const wy = (r) => -(r / (rows - 1) - 0.5) * WORLD_H;
 
-    for (let c = 0; c < GRID_X - 1; c++) {
-      const r = GRID_Y - 1;
-      pushQuad(wx(c), wy(r), this.heightGrid[r * GRID_X + c] * hs, wx(c + 1), wy(r), this.heightGrid[r * GRID_X + c + 1] * hs, 1.0);
+    for (let c = 0; c < cols - 1; c++) {
+      const r = rows - 1;
+      pushQuad(wx(c), wy(r), this.heightGrid[r * cols + c] * hs, wx(c + 1), wy(r), this.heightGrid[r * cols + c + 1] * hs, 1.0);
     }
-    for (let c = 0; c < GRID_X - 1; c++) {
+    for (let c = 0; c < cols - 1; c++) {
       pushQuad(wx(c + 1), wy(0), this.heightGrid[c + 1] * hs, wx(c), wy(0), this.heightGrid[c] * hs, 0.55);
     }
-    for (let r = 0; r < GRID_Y - 1; r++) {
-      pushQuad(wx(0), wy(r), this.heightGrid[r * GRID_X] * hs, wx(0), wy(r + 1), this.heightGrid[(r + 1) * GRID_X] * hs, 0.78);
+    for (let r = 0; r < rows - 1; r++) {
+      pushQuad(wx(0), wy(r), this.heightGrid[r * cols] * hs, wx(0), wy(r + 1), this.heightGrid[(r + 1) * cols] * hs, 0.78);
     }
-    for (let r = 0; r < GRID_Y - 1; r++) {
-      const c = GRID_X - 1;
-      pushQuad(wx(c), wy(r + 1), this.heightGrid[(r + 1) * GRID_X + c] * hs, wx(c), wy(r), this.heightGrid[r * GRID_X + c] * hs, 0.65);
+    for (let r = 0; r < rows - 1; r++) {
+      const c = cols - 1;
+      pushQuad(wx(c), wy(r + 1), this.heightGrid[(r + 1) * cols + c] * hs, wx(c), wy(r), this.heightGrid[r * cols + c] * hs, 0.65);
     }
 
     if (this.skirtBuf) gl.deleteBuffer(this.skirtBuf.vbo);
@@ -2129,7 +2210,7 @@ export class Terrain3DEngine {
     for (const spec of routeSpecs) {
       const pts = spec.points;
       if (!pts || pts.length < 2) continue;
-      const baseHalfW = spec.width || 0.022;
+      const baseHalfW = (spec.width || 0.022) * (this.chishuiGame ? .76 : 1);
       const hover = spec.hover || 0.022;
       const hasArrow = spec.arrow !== false;
 
@@ -2140,7 +2221,7 @@ export class Terrain3DEngine {
         const [mx, my] = pts[i];
         const [wx, wy] = this.mapToWorldXY(mx, my);
         if (i > 0) {
-          const prev = nodes[i - 1];
+          const prev = nodes[nodes.length - 1];
           const seg = Math.hypot(wx - prev.wx, wy - prev.wy);
           if (seg < 1e-5) continue;
           totalLen += seg;
@@ -2174,6 +2255,19 @@ export class Terrain3DEngine {
         return [tx / len, ty / len];
       };
 
+      // 在沿线邻域平滑高程。路线略高于山脊，不随每一块小岩石折断。
+      const routeHeight = d => {
+        if (!this.chishuiGame) {
+          const p = sampleAt(d);
+          return this.sampleElevation(p.mx,p.my)+hover;
+        }
+        let sum=0;
+        for (let k=-5;k<=5;k++) {
+          const p = sampleAt(d+k*.016);
+          sum += (6-Math.abs(k))*this.sampleElevation(p.mx,p.my);
+        }
+        return sum/36+hover+.016;
+      };
       const verts = [];
       const headLen = hasArrow ? Math.min(totalLen * 0.38, Math.max(0.056, baseHalfW * 4.0)) : 0;
       const shaftLen = Math.max(0.004, totalLen - headLen);
@@ -2185,7 +2279,7 @@ export class Terrain3DEngine {
         const d = frac * shaftLen;
         const p = sampleAt(d);
         const [tx, ty] = tangentAt(d);
-        const wz = this.sampleElevation(p.mx, p.my) + hover;
+        const wz = routeHeight(d);
         const widthFactor = 0.74 + 0.26 * smoothstep(0.0, 0.25, frac);
         const hw = Math.max(0.001, baseHalfW * widthFactor);
         const perpX = -ty * hw;
@@ -2220,9 +2314,7 @@ export class Terrain3DEngine {
         for (const step of headProfile) {
           const wx = neck.wx + htx * chord * step.f;
           const wy = neck.wy + hty * chord * step.f;
-          const mx = neck.mx + (tip.mx - neck.mx) * step.f;
-          const my = neck.my + (tip.my - neck.my) * step.f;
-          const wz = this.sampleElevation(mx, my) + hover + 0.003;
+          const wz = routeHeight(shaftLen+headLen*step.f)+.003;
           const perpX = -hty * step.hw;
           const perpY = htx * step.hw;
           const d = shaftLen + headLen * step.f;
@@ -2237,7 +2329,7 @@ export class Terrain3DEngine {
       this.ribbons.push({
         vbo,
         count: verts.length / 6,
-        color: hexToRgb(spec.color, [0.9, 0.3, 0.2]),
+        color: this.chishuiGame ? (spec.side === "red" ? [1,.19,.075] : [.19,.65,1]) : hexToRgb(spec.color, [0.9, 0.3, 0.2]),
         alpha: spec.alpha ?? 0.94,
         dashScale: spec.dashScale ?? 6.5,
         speed: spec.speed ?? 1.5,
@@ -2330,7 +2422,19 @@ export class Terrain3DEngine {
 
     this._pushBox = pushBox;
 
-    if (this.renderStyle === "game") {
+    if (this.chishuiGame) {
+      buildChishuiScenery(this,locations,data,pushBox,hash2,valueNoise);
+      if (!this.companies) {
+        this.companies = {};
+        for (const side of ["red","blue"]) {
+          const mesh = buildCompany(side === "red");
+          const vbo = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER,vbo);
+          gl.bufferData(gl.ARRAY_BUFFER,mesh,gl.STATIC_DRAW);
+          this.companies[side] = {vbo,count:mesh.length/7};
+        }
+      }
+    } else if (this.renderStyle === "game") {
       locations.forEach((loc) => {
         if (loc.kind !== "capital" && loc.kind !== "fortress" && loc.kind !== "city") return;
         const [wx, wy] = this.mapToWorldXY(loc.x, loc.y);
@@ -2414,9 +2518,7 @@ export class Terrain3DEngine {
   }
 
   // 更新实时阵营六角文化疆域中心 + 生成文明5标志性「6人散兵/装甲/舰艇微缩列队」
-  setFrontlineUnits(formations = [], theme = {}) {
-    this.accentColor = hexToRgb(theme.accentBright || theme.accent, [0.88, 0.30, 0.24]);
-    this.opposingColor = hexToRgb(theme.opposing, [0.46, 0.65, 0.78]);
+  updateInfluence(formations) {
     this.redUnitCount = 0;
     this.blueUnitCount = 0;
     for (const u of formations) {
@@ -2431,6 +2533,13 @@ export class Terrain3DEngine {
         this.blueUnitCount++;
       }
     }
+  }
+
+  setFrontlineUnits(formations = [], theme = {}) {
+    this.accentColor = hexToRgb(theme.accentBright || theme.accent, [0.88, 0.30, 0.24]);
+    this.opposingColor = hexToRgb(theme.opposing, [0.46, 0.65, 0.78]);
+    this.updateInfluence(formations);
+    if (this.chishuiGame) return;
 
     if (!this.ready || !this._pushBox) return;
     const gl = this.gl;
@@ -2579,7 +2688,7 @@ export class Terrain3DEngine {
     const bId = this.battleId || "";
     const isSnow = bId === "changjin-1950" || bId === "stalingrad-1942";
     const isDesert = bId === "sinai-1973";
-    const treeSamples = isDesert ? 260 : bId === "stalingrad-1942" ? 520 : bId === "chishui-1935" || bId === "chibi-208" ? 960 : 820;
+    const treeSamples = this.chishuiGame ? 0 : isDesert ? 260 : bId === "stalingrad-1942" ? 520 : bId === "chishui-1935" || bId === "chibi-208" ? 960 : 820;
     for (let i = 0; i < treeSamples; i++) {
       const mx = 34 + hash2(i, 11, seed) * (MAP_W - 68);
       const my = 34 + hash2(i, 17, seed) * (MAP_H - 68);
@@ -2694,9 +2803,10 @@ export class Terrain3DEngine {
     };
   }
 
-  render(timeSec, { showEnemy = true, showCombat = true, phaseElapsed = 10 } = {}) {
+  render(timeSec, { showEnemy = true, showCombat = true, companies = [], phaseElapsed = 10 } = {}) {
     if (!this.ready || !this.terrainBuf || !this.profile) return;
     const gl = this.gl;
+    if (this.chishuiGame) this.updateInfluence(companies);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.DEPTH_TEST);
@@ -2787,7 +2897,7 @@ export class Terrain3DEngine {
       gl.drawArrays(gl.TRIANGLES, 0, this.skirtBuf.count);
     }
 
-    // 2.5 3D 城池关隘与（文明5模式下）微缩部队方阵
+    // 地景、城池与微缩部队
     const showUnitFigures = isCiv5 > 0.5 && showCombat && this.unitModelBuf;
     if (this.fortBuf || showUnitFigures) {
       gl.useProgram(this.fortProg);
@@ -2798,13 +2908,31 @@ export class Terrain3DEngine {
       gl.enableVertexAttribArray(colLoc);
       gl.enableVertexAttribArray(shadeLoc);
       gl.uniformMatrix4fv(gl.getUniformLocation(this.fortProg, "uMvp"), false, this.mvp);
-      for (const buf of [this.fortBuf, showUnitFigures ? this.unitModelBuf : null]) {
-        if (!buf) continue;
+      const offsetLoc = gl.getUniformLocation(this.fortProg,"uOffset");
+      const sizeLoc = gl.getUniformLocation(this.fortProg,"uSize");
+      gl.uniform3f(offsetLoc,0,0,0);
+      gl.uniform1f(sizeLoc,0);
+      gl.uniform1f(gl.getUniformLocation(this.fortProg,"uWind"),timeSec*3.4);
+      const draw = buf => {
+        if (!buf) return;
         gl.bindBuffer(gl.ARRAY_BUFFER, buf.vbo);
         gl.vertexAttribPointer(posLoc, 3, gl.FLOAT, false, 28, 0);
         gl.vertexAttribPointer(colLoc, 3, gl.FLOAT, false, 28, 12);
         gl.vertexAttribPointer(shadeLoc, 1, gl.FLOAT, false, 28, 24);
         gl.drawArrays(gl.TRIANGLES, 0, buf.count);
+      };
+      draw(this.fortBuf);
+      if (showUnitFigures) draw(this.unitModelBuf);
+      if (this.chishuiGame) {
+        // 战棋略优先于路线和地景，保持棋子内部的深度测试。
+        gl.depthRange(0,.989);
+        for (const unit of companies) {
+          const [x,y] = this.mapToWorldXY(unit.x,unit.y);
+          gl.uniform3f(offsetLoc,x,y,this.sampleElevation(unit.x,unit.y)+.004);
+          gl.uniform1f(sizeLoc,unit.focused ? 1 : .68);
+          draw(this.companies[unit.side]);
+        }
+        gl.depthRange(0,1);
       }
     }
 
@@ -2883,7 +3011,7 @@ export class Terrain3DEngine {
     }
 
     // 4. 三维雪花与战火上升火星粒子
-    if (this.particleBuf && this.particleCount > 0) {
+    if (this.particleBuf && this.particleCount > 0 && (!this.chishuiGame || showCombat)) {
       gl.useProgram(this.particleProg);
       gl.bindBuffer(gl.ARRAY_BUFFER, this.particleBuf);
       const seedLoc = gl.getAttribLocation(this.particleProg, "aSeed");

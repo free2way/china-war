@@ -2741,3 +2741,66 @@ button.timeline-event:hover .event-tag { border-color: var(--accent); color: var
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* 四渡赤水 · 游戏风。兵牌上方显示番号，地图上直接保留棋子和军旗。 */
+.map-stage[data-campaign="chishui-1935"][data-map-style="game"] {
+  background: radial-gradient(ellipse at 42% 0%, #899582, #455d57 38%, #1e302d 75%);
+  border-color: #9c8154;
+}
+[data-campaign="chishui-1935"][data-map-style="game"] .gl-unit {
+  margin-top:-27px;
+  height:28px;
+}
+[data-campaign="chishui-1935"][data-map-style="game"] .gl-unit .gl-unit-card {
+  padding: 3px 8px 3px 5px;
+  background:linear-gradient(#922e20,#551d16);
+  border:1px solid #e8c485;
+  border-radius:3px;
+  box-shadow:0 2px 6px #15120799,inset 0 0 0 1px #230e08a6;
+  backdrop-filter:none;
+}
+[data-campaign="chishui-1935"][data-map-style="game"] .gl-unit.side-blue .gl-unit-card {
+  background:linear-gradient(#2e6292,#133451);
+  border-color:#c5e1f3;
+}
+[data-campaign="chishui-1935"][data-map-style="game"] .gl-unit-card::after,
+[data-campaign="chishui-1935"][data-map-style="game"] .gl-unit-stem,
+[data-campaign="chishui-1935"][data-map-style="game"] .gl-unit-foot { display:none; }
+[data-campaign="chishui-1935"][data-map-style="game"] .gl-unit-badge {
+  width:15px;height:15px;background:none;border:none;box-shadow:none;
+}
+[data-campaign="chishui-1935"][data-map-style="game"] .gl-unit-label {font:600 11px/1.26 var(--sans);color:#fff4d8}
+[data-campaign="chishui-1935"][data-map-style="game"] .gl-unit.is-breathing-dot .gl-unit-card {
+  opacity:.88;transform:translate(var(--card-ox),var(--card-oy)) scale(.89);pointer-events:auto;
+}
+[data-campaign="chishui-1935"][data-map-style="game"] .gl-unit:is(:hover,:focus-visible,.is-turn-active) .gl-unit-card {
+  opacity:1;transform:translate(var(--card-ox),var(--card-oy));
+  box-shadow:0 0 0 1px #fff3bb,0 3px 8px #33210caa;
+}
+[data-campaign="chishui-1935"][data-map-style="game"] .gl-landmark {
+  margin:4px 0 0 0;
+  text-shadow:0 1px 3px #101c13;
+}
+[data-campaign="chishui-1935"][data-map-style="game"] .gl-landmark.is-breathing-dim {opacity:.72}
+[data-campaign="chishui-1935"][data-map-style="game"] .gl-landmark.is-major {
+  background:#242518ce;border:1px solid #d4ba7f99;border-radius:3px;
+}
+[data-campaign="chishui-1935"][data-map-style="game"] .gl-landmark-name {font-size:11px;color:#fff4d8}
+[data-campaign="chishui-1935"][data-map-style="game"] .gl-marker.marker-clash .gl-marker-orb {
+  background:linear-gradient(112deg,#bb3924 47%,#ffe4a3 48% 52%,#225f91 53%);
+  text-shadow:0 1px 2px #140b00,0 0 3px black;
+}
+[data-campaign="chishui-1935"][data-map-style="game"] .gl-unit .gl-unit-stem {
+  display:block;position:absolute;bottom:0;left:50%;width:1px;
+  pointer-events:none;transform-origin:50% 100%;z-index:-1;
+  background:#ffdfaa;opacity:.76;box-shadow:0 0 2px #12170b;
+}
+[data-campaign="chishui-1935"][data-map-style="game"] .gl-unit.side-blue .gl-unit-stem {background:#cae8ff}
+[data-campaign="chishui-1935"][data-map-style="game"] .gl-unit .gl-unit-card {
+  transition:background .16s,box-shadow .16s;white-space:nowrap;flex-shrink:0;
+}
+[data-campaign="chishui-1935"][data-map-style="game"] .gl-unit:is(:focus-visible,:hover) .gl-unit-sub {
+  display:block;color:#ffefcf;font:10px/1.5 var(--sans)
+}
+[data-campaign="chishui-1935"][data-map-style="game"] .gl-landmark.is-breathing-dim:not(.is-major) {opacity:.48}
+[data-campaign="chishui-1935"][data-map-style="game"] .gl-landmark.is-turn-focus {border-color:#ffe7a4}
